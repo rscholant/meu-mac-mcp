@@ -1,0 +1,4 @@
+[mcp_servers.meu_mac]
+command = "/Users/rafaelscholant/Projects/Personal/apple-mcp/modules/mac-cua/.venv/bin/python"
+args = ["/Users/rafaelscholant/Projects/Personal/apple-mcp/gateway.py"]
+env = { FOOTBRIDGE_API_KEY = "COLE_A_CHAVE_DO_CLIENTE" }

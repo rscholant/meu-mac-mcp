@@ -1,0 +1,9 @@
+.build/
+.swiftpm/
+dist/
+__pycache__/
+*.py[cod]
+modules/mac-cua/.mcp.json
+modules/mac-cua/assets/demo.mp4
+*.xcodeproj/xcuserdata/
+.DS_Store

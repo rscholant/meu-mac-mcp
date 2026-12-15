@@ -1,0 +1,65 @@
+# Plano de desenvolvimento: Meu Mac MCP
+
+**Estado:** gateway com inicialização independente dos backends; app instalado em `~/Applications/Footbridge.app`; integração ponta a ponta aguarda chave do host e acessos de Computer Use.
+
+## Objetivo
+
+Oferecer um MCP local para as tarefas mais úteis do Macuse, combinando backends abertos e mantendo o uso pessoal no Codex como primeiro alvo. O projeto usa Macuse como referência de capacidades; não promete paridade total por contagem de ferramentas.
+
+## Estado atual
+
+- O app Footbridge compila em `Native/.build/Footbridge.app` e foi instalado em `~/Applications/Footbridge.app`, mantendo o identificador `dev.footbridge.Footbridge`.
+- As dependências Python estão instaladas em `modules/mac-cua/.venv`.
+- `gateway.py` inicializa Footbridge e `mac-cua`, prefixa nomes com `apps__` e `computer__` e encaminha chamadas.
+- Footbridge lista 75 ferramentas; `mac-cua`, 9; a conexão Macuse inventariada lista 69.
+- A chave MCP do Footbridge ainda não foi configurada no host. A integração ponta a ponta segue pendente; conceder permissões somente à cópia instalada.
+- O gateway enumera ferramentas ao iniciar, desativa `tools/list_changed` e remove `_meta` das definições.
+- O gateway tenta iniciar cada backend isoladamente e mantém ferramentas dos backends saudáveis.
+
+## Decisões aprovadas
+
+- Se um backend falhar, manter disponível o backend saudável.
+- Primeiro validar uma leitura tipada e uma observação da interface; deixar escritas para depois.
+- Priorizar a matriz inicial em Calendário/Lembretes, Mail/Notas e controle da interface.
+- Usar Codex e stdio MCP como primeira integração; manter distribuição local.
+
+## Etapas
+
+### 1. Isolar falhas de inicialização
+
+Tentar iniciar cada backend de forma independente. Disponibilizar ferramentas somente dos backends que inicializaram. Registrar em `stderr` qual backend falhou, sem incluir chave nem conteúdo pessoal. Se nenhum backend iniciar, encerrar com um erro agregado e claro.
+
+Manter `gateway.py` como adaptador: inicializar sessões, prefixar nomes, encaminhar chamadas e traduzir erros. A lógica Apple continua no Footbridge; Computer Use continua no `mac-cua`. Não criar ferramenta artificial de status nesta etapa.
+
+### 2. Validar conexão local com operações sem escrita
+
+1. Criar um cliente no Footbridge e conceder acesso somente de leitura ao Calendário.
+2. Armazenar a chave na configuração local do Codex; não gravá-la no projeto.
+3. Conectar o Codex pelo exemplo `codex-mcp.example.toml`.
+4. Conferir as ferramentas visíveis conforme as permissões concedidas.
+5. Fazer a leitura `apps__calendar_list_calendars`.
+6. Conceder Acessibilidade e Gravação de Tela ao `mac-cua`; observar o Finder com `computer__get_app_state`.
+
+**Critério de saída:** chamadas de ambos os backends funcionam; quando um deles está indisponível, o Codex ainda pode usar o outro e recebe um diagnóstico claro. Nenhuma ação de escrita entra neste marco.
+
+### 3. Construir matriz de capacidades
+
+Comparar Macuse, Footbridge e `mac-cua` operação por operação nos três grupos aprovados. Para cada linha, registrar estado (completa, parcial, ausente ou não verificada), entrada e saída, permissões, efeitos de escrita, riscos de resultado incerto e tratamento de erros.
+
+Priorizar tarefas reais dentro de cada grupo. Números de ferramentas servem como inventário; não medem equivalência.
+
+### 4. Implementar lacunas prioritárias
+
+Implementar uma lacuna por vez no backend responsável. Para escritas, documentar efeitos e permissões antes de habilitá-las. Nunca repetir automaticamente uma escrita com resultado incerto. Manter no gateway apenas a lógica comum de integração.
+
+### 5. Revisar capacidades opcionais
+
+Depois do fluxo principal, verificar se o Codex suporta os metadados `_meta` usados pelas interfaces interativas do Footbridge. Encaminhar somente metadados compatíveis. Manter reinício do gateway como forma de atualizar ferramentas até haver necessidade concreta de notificações dinâmicas.
+
+## Critérios gerais de pronto
+
+- O Codex vê e chama ferramentas dos backends disponíveis.
+- Falha de um backend não derruba o outro; falha de ambos encerra com diagnóstico claro.
+- A chave não aparece em arquivos versionados nem em logs.
+- Escritas e ações irreversíveis ficam fora do primeiro marco.
+- Documentação reflete permissões, disponibilidade parcial e limitações observadas.

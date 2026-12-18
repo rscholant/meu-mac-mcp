@@ -6,7 +6,7 @@
 # A stable identity matters: macOS ties privacy permissions to the signature, so ad-hoc builds
 # lose Contacts, Calendar, Automation, and Full Disk Access grants on every rebuild.
 #
-# Pass --install to replace ~/Applications/Footbridge.app with the new build.
+# Pass --install to install Meu Mac MCP in ~/Applications.
 set -eu
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -66,9 +66,39 @@ codesign --verify --strict --deep "$APP"
 printf 'Development app built at %s (signed with: %s)\n' "$APP" "$IDENTITY"
 
 if [ "$INSTALL" = 1 ]; then
-    DEST="$HOME/Applications/Footbridge.app"
+    DEST="$HOME/Applications/Meu Mac MCP.app"
     mkdir -p "$HOME/Applications"
-    rm -rf "$DEST"
-    ditto "$APP" "$DEST"
+    STAGING=$(mktemp -d "$HOME/Applications/.meu-mac-install.XXXXXX")
+    trap 'rm -rf "$STAGING"' EXIT
+    ditto "$APP" "$STAGING/Meu Mac MCP.app"
+    "$ROOT/modules/mac-cua/.venv/bin/python" - <<'PY'
+from AppKit import NSRunningApplication
+from Foundation import NSDate, NSRunLoop
+from pathlib import Path
+
+paths = {Path.home() / "Applications/Footbridge.app", Path.home() / "Applications/Meu Mac MCP.app"}
+for app in NSRunningApplication.runningApplicationsWithBundleIdentifier_("dev.footbridge.Footbridge"):
+    if app.bundleURL() and Path(app.bundleURL().path()) in paths:
+        app.terminate()
+        for _ in range(50):
+            if app.isTerminated():
+                break
+            NSRunLoop.currentRunLoop().runUntilDate_(NSDate.dateWithTimeIntervalSinceNow_(0.1))
+        else:
+            raise SystemExit("Feche o app anterior para concluir a instalação.")
+PY
+    BACKUP_DIR="$HOME/Library/Application Support/Meu Mac MCP/Backups"
+    mkdir -p "$BACKUP_DIR"
+    BACKUP=""
+    if [ -e "$DEST" ]; then
+        BACKUP="$BACKUP_DIR/Meu Mac MCP-$(date +%Y%m%d%H%M%S)-$$.app"
+        mv "$DEST" "$BACKUP"
+    fi
+    if ! mv "$STAGING/Meu Mac MCP.app" "$DEST"; then
+        [ -z "$BACKUP" ] || mv "$BACKUP" "$DEST"
+        exit 1
+    fi
+    rmdir "$STAGING"
+    trap - EXIT
     printf 'Installed at %s\n' "$DEST"
 fi

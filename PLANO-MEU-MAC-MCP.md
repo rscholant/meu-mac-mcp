@@ -1,6 +1,6 @@
 # Plano de desenvolvimento: Meu Mac MCP
 
-**Estado:** app instalado em `~/Applications/Footbridge.app`; login OAuth concluído. O gateway listou calendários e observou o Finder com árvore e captura.
+**Estado:** app instalado em `~/Applications/Meu Mac MCP.app`; OAuth migrado para o Keychain e Codex configurado. O gateway leu calendários após a autorização do macOS e observou o Finder com árvore e captura.
 
 ## Objetivo
 
@@ -8,11 +8,11 @@ Oferecer um MCP local para as tarefas mais úteis do Macuse, combinando backends
 
 ## Estado atual
 
-- O app Footbridge compila em `Native/.build/Footbridge.app` e foi instalado em `~/Applications/Footbridge.app`, mantendo o identificador `dev.footbridge.Footbridge`.
+- O app compila em `Native/.build/Footbridge.app` e é instalado como Meu Mac MCP, mantendo o identificador `dev.footbridge.Footbridge`.
 - As dependências Python estão instaladas em `modules/mac-cua/.venv`.
 - `gateway.py` inicializa Footbridge e `mac-cua`, prefixa nomes com `apps__` e `computer__` e encaminha chamadas.
 - Footbridge lista 75 ferramentas; `mac-cua`, 9; a conexão Macuse inventariada lista 69.
-- O gateway usa OAuth com renovação automática e guarda tokens privados na máquina. Calendar está habilitado como Read Only para o cliente Meu Mac MCP.
+- O gateway usa OAuth com renovação automática e guarda tokens no Keychain. A leitura de Calendário foi confirmada após a troca de assinatura.
 - O gateway enumera ferramentas ao iniciar, desativa `tools/list_changed` e remove `_meta` das definições.
 - O gateway tenta iniciar cada backend isoladamente e mantém ferramentas dos backends saudáveis.
 
@@ -35,7 +35,7 @@ Manter `gateway.py` como adaptador: inicializar sessões, prefixar nomes, encami
 
 1. Criar um cliente no Footbridge e conceder acesso somente de leitura ao Calendário. Concluído.
 2. Executar `footbridge_oauth.py` para salvar os tokens localmente, fora do projeto. Concluído.
-3. Conectar o Codex pelo exemplo `codex-mcp.example.toml`.
+3. Conectar o Codex em Settings → Clients → Codex, com backup da configuração. Concluído.
 4. Conferir as ferramentas visíveis conforme as permissões concedidas.
 5. Fazer a leitura `apps__calendar_list_calendars`. Concluída pelo gateway local.
 6. Observar o Finder com `computer__get_app_state`. Concluído com árvore e captura. Nesta sessão, o macOS atribui a solicitação ao ChatGPT/Codex, configurado para perguntar primeiro ao controlar o Finder.

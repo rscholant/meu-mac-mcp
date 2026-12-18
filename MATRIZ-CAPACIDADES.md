@@ -2,7 +2,7 @@
 
 Comparação do inventário Macuse em [ANALISE-MACUSE.md](ANALISE-MACUSE.md) com os schemas e descrições do Footbridge e do mac-cua neste checkout. O estado indica cobertura no código. A execução no Mac ainda depende de permissões e validação por operação.
 
-A listagem de calendários foi validada pelo gateway com Calendar Read Only. A observação do Finder retornou árvore e captura após a autorização do ChatGPT/Codex. As demais operações seguem com validação local pendente.
+A listagem de calendários foi validada pelo gateway com Calendar Read Only após a autorização da instalação assinada. A observação do Finder retornou árvore e captura após a autorização do ChatGPT/Codex. Lembretes, Mail e Notas ainda precisam de autorização no cliente OAuth e no macOS.
 
 ## Calendário e Lembretes
 

@@ -1,4 +1,4 @@
-// Draws the Footbridge application icon and writes Native/Resources/AppIcon.icns.
+// Draws the Meu Mac MCP application icon and writes Native/Resources/AppIcon.icns.
 //
 //   swift Scripts/make-app-icon.swift
 //
@@ -9,10 +9,10 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-let tileTop = CGColor(srgbRed: 1, green: 0.976, blue: 0.91, alpha: 1)
-let tileBottom = CGColor(srgbRed: 0.929, green: 0.882, blue: 0.773, alpha: 1)
-let bridgeColor = CGColor(srgbRed: 0.094, green: 0.235, blue: 0.314, alpha: 1)
-let keystoneColor = CGColor(srgbRed: 0.851, green: 0.322, blue: 0.169, alpha: 1)
+let tileTop = CGColor(srgbRed: 0.09, green: 0.19, blue: 0.27, alpha: 1)
+let tileBottom = CGColor(srgbRed: 0.05, green: 0.37, blue: 0.37, alpha: 1)
+let displayColor = CGColor(srgbRed: 0.55, green: 0.96, blue: 0.80, alpha: 1)
+let cursorColor = CGColor(srgbRed: 1, green: 0.55, blue: 0.38, alpha: 1)
 
 /// A superellipse with the proportions of a macOS app-icon tile.
 func tilePath(in rect: CGRect) -> CGPath {
@@ -31,44 +31,12 @@ func tilePath(in rect: CGRect) -> CGPath {
     return path
 }
 
-func markPoint(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
-    let scale: CGFloat = 824 / 114
-    return CGPoint(x: 100 + (x - 7) * scale, y: 100 + (y - 7) * scale)
-}
-
-func bridgePier(right: Bool) -> CGPath {
+func cursorPath() -> CGPath {
     let p = CGMutablePath()
-    if right {
-        p.move(to: markPoint(108, 53))
-        p.addLine(to: markPoint(98, 53))
-        p.addCurve(to: markPoint(76, 44), control1: markPoint(89, 53), control2: markPoint(84, 46))
-        p.addLine(to: markPoint(70.5, 62))
-        p.addCurve(to: markPoint(87, 85), control1: markPoint(81, 65), control2: markPoint(87, 74))
-        p.addLine(to: markPoint(87, 88))
-        p.addLine(to: markPoint(103, 88))
-        p.addLine(to: markPoint(103, 65))
-        p.addLine(to: markPoint(108, 65))
-    } else {
-        p.move(to: markPoint(20, 53))
-        p.addLine(to: markPoint(30, 53))
-        p.addCurve(to: markPoint(52, 44), control1: markPoint(39, 53), control2: markPoint(44, 46))
-        p.addLine(to: markPoint(57.5, 62))
-        p.addCurve(to: markPoint(41, 85), control1: markPoint(47, 65), control2: markPoint(41, 74))
-        p.addLine(to: markPoint(41, 88))
-        p.addLine(to: markPoint(25, 88))
-        p.addLine(to: markPoint(25, 65))
-        p.addLine(to: markPoint(20, 65))
+    p.move(to: CGPoint(x: 64, y: 43))
+    for point in [(91, 63), (78, 66), (85, 76), (78, 81), (70, 70), (63, 78)] {
+        p.addLine(to: CGPoint(x: point.0, y: point.1))
     }
-    p.closeSubpath()
-    return p
-}
-
-func keystonePath() -> CGPath {
-    let p = CGMutablePath()
-    p.move(to: markPoint(53.8, 39.5))
-    p.addQuadCurve(to: markPoint(74.2, 39.5), control: markPoint(64, 36.9))
-    p.addLine(to: markPoint(67.9, 60.8))
-    p.addQuadCurve(to: markPoint(60.1, 60.8), control: markPoint(64, 60))
     p.closeSubpath()
     return p
 }
@@ -101,14 +69,23 @@ func drawIcon(pixels: Int) -> CGImage {
         colors: [tileTop, tileBottom] as CFArray, locations: [0, 1])!
     ctx.drawLinearGradient(tileGradient, start: CGPoint(x: 0, y: tile.minY), end: CGPoint(x: 0, y: tile.maxY), options: [])
 
-    ctx.addPath(bridgePier(right: false))
-    ctx.addPath(bridgePier(right: true))
-    ctx.setFillColor(bridgeColor)
+    ctx.saveGState()
+    ctx.translateBy(x: tile.minX, y: tile.minY)
+    ctx.scaleBy(x: tile.width / 128, y: tile.height / 128)
+    ctx.setStrokeColor(displayColor)
+    ctx.setLineWidth(6)
+    ctx.setLineCap(.round)
+    ctx.addPath(CGPath(roundedRect: CGRect(x: 20, y: 28, width: 88, height: 60), cornerWidth: 10, cornerHeight: 10, transform: nil))
+    ctx.strokePath()
+    ctx.move(to: CGPoint(x: 64, y: 89))
+    ctx.addLine(to: CGPoint(x: 64, y: 101))
+    ctx.move(to: CGPoint(x: 48, y: 102))
+    ctx.addLine(to: CGPoint(x: 80, y: 102))
+    ctx.strokePath()
+    ctx.addPath(cursorPath())
+    ctx.setFillColor(cursorColor)
     ctx.fillPath()
-
-    ctx.addPath(keystonePath())
-    ctx.setFillColor(keystoneColor)
-    ctx.fillPath()
+    ctx.restoreGState()
     ctx.restoreGState()
 
     ctx.addPath(tileShape)
@@ -129,7 +106,7 @@ func writePNG(_ image: CGImage, to url: URL) throws {
 
 let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
 let output = root.appendingPathComponent("Native/Resources/AppIcon.icns")
-let iconset = FileManager.default.temporaryDirectory.appendingPathComponent("FootbridgeIcon-\(UUID().uuidString).iconset")
+let iconset = FileManager.default.temporaryDirectory.appendingPathComponent("MeuMacIcon-\(UUID().uuidString).iconset")
 try FileManager.default.createDirectory(at: iconset, withIntermediateDirectories: true)
 defer { try? FileManager.default.removeItem(at: iconset) }
 

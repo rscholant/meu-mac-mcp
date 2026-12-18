@@ -1,43 +1,41 @@
 import AppKit
 
-/// The Keystone bridge mark from the application icon, drawn as a menu-bar template image.
-/// Keep the shapes in step with `bridgePier` and `keystonePath` in Scripts/make-app-icon.swift.
+/// Monochrome display and pointer from the Meu Mac MCP application icon.
 enum MenuBarIcon {
     static let image: NSImage = {
-        let markBounds = CGRect(x: 20, y: 38.2, width: 88, height: 49.8)
-        let size = NSSize(width: 22, height: 16)
-        let scale = size.width / markBounds.width
-        let yOffset = (size.height - markBounds.height * scale) / 2
-
+        let size = NSSize(width: 22, height: 18)
         let image = NSImage(size: size, flipped: true) { _ in
+            let scale: CGFloat = 0.20
             func point(_ x: CGFloat, _ y: CGFloat) -> NSPoint {
-                NSPoint(x: (x - markBounds.minX) * scale, y: yOffset + (y - markBounds.minY) * scale)
+                NSPoint(x: 11 + (x - 64) * scale, y: 9 + (y - 65) * scale)
             }
+            let origin = point(20, 28)
+            let display = NSBezierPath(
+                roundedRect: NSRect(origin: origin, size: NSSize(width: 88 * scale, height: 60 * scale)),
+                xRadius: 10 * scale, yRadius: 10 * scale
+            )
+            display.lineWidth = 6 * scale
+            display.lineCapStyle = .round
+            NSColor.black.setStroke()
+            display.stroke()
 
-            let path = NSBezierPath()
-            for right in [false, true] {
-                // Mirror the left pier across the mark's centre line, x = 64.
-                func p(_ x: CGFloat, _ y: CGFloat) -> NSPoint { point(right ? 128 - x : x, y) }
-                path.move(to: p(20, 53))
-                path.line(to: p(30, 53))
-                path.curve(to: p(52, 44), controlPoint1: p(39, 53), controlPoint2: p(44, 46))
-                path.line(to: p(57.5, 62))
-                path.curve(to: p(41, 85), controlPoint1: p(47, 65), controlPoint2: p(41, 74))
-                path.line(to: p(41, 88))
-                path.line(to: p(25, 88))
-                path.line(to: p(25, 65))
-                path.line(to: p(20, 65))
-                path.close()
+            let stand = NSBezierPath()
+            stand.lineWidth = 6 * scale
+            stand.lineCapStyle = .round
+            stand.move(to: point(64, 89))
+            stand.line(to: point(64, 101))
+            stand.move(to: point(48, 102))
+            stand.line(to: point(80, 102))
+            stand.stroke()
+
+            let cursor = NSBezierPath()
+            cursor.move(to: point(64, 43))
+            for p in [(91.0, 63.0), (78, 66), (85, 76), (78, 81), (70, 70), (63, 78)] {
+                cursor.line(to: point(p.0, p.1))
             }
-
-            path.move(to: point(53.8, 39.5))
-            path.curve(to: point(74.2, 39.5), controlPoint1: point(60.6, 37.77), controlPoint2: point(67.4, 37.77))
-            path.line(to: point(67.9, 60.8))
-            path.curve(to: point(60.1, 60.8), controlPoint1: point(65.3, 60.27), controlPoint2: point(62.7, 60.27))
-            path.close()
-
+            cursor.close()
             NSColor.black.setFill()
-            path.fill()
+            cursor.fill()
             return true
         }
         image.isTemplate = true

@@ -25,7 +25,10 @@ ROOT = Path(__file__).resolve().parent
 MAC_CUA = ROOT / "modules" / "mac-cua"
 MAC_CUA_PYTHON = MAC_CUA / ".venv" / "bin" / "python"
 MAC_CUA_MAIN = MAC_CUA / "main.py"
-COMPUTER_APP = Path.home() / "Applications/Meu Mac MCP Computer.app/Contents/MacOS/MeuMacComputer"
+COMPUTER_APP = (
+    Path.home() / "Applications/Meu Mac MCP.app/Contents/Helpers"
+    / "Meu Mac MCP Computer.app/Contents/MacOS/MeuMacComputer"
+)
 FOOTBRIDGE_ENGINE = ROOT / "Native" / ".build" / "Footbridge.app" / "Contents" / "Helpers" / "footbridge-engine"
 
 
@@ -62,7 +65,7 @@ def configured_upstreams() -> tuple[list[tuple[str, StdioServerParameters | str]
 
     computer_problems: list[str] = []
     if not COMPUTER_APP.is_file() or not os.access(COMPUTER_APP, os.X_OK):
-        computer_problems.append("app do Computer Use ausente. Execute sh Scripts/build-computer-app.sh --install.")
+        computer_problems.append("auxiliar do Computer Use ausente. Reinstale Meu Mac MCP.app.")
     if not MAC_CUA_PYTHON.is_file():
         computer_problems.append(f"Python do mac-cua ausente: {MAC_CUA_PYTHON}")
     elif not os.access(MAC_CUA_PYTHON, os.X_OK):

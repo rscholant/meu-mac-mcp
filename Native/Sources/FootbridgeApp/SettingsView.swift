@@ -1,5 +1,4 @@
 import AppKit
-import CoreGraphics
 import FootbridgeNative
 import SwiftUI
 
@@ -239,25 +238,29 @@ private struct PermissionsSettings: View {
 }
 
 private struct ComputerPermissionsSection: View {
-    @State private var appScreen = false
     @State private var helperStatus = "Not checked"
+    private var helperBundle: URL {
+        Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/Meu Mac MCP Computer.app")
+    }
 
     var body: some View {
         Section {
-            Text("Meu Mac MCP screen recording: \(appScreen ? "Allowed" : "Not granted")")
-            Text("Computer Use helper: \(helperStatus)").foregroundStyle(.secondary)
+            Text(helperStatus)
             Text("System audio: not checked. Computer Use does not capture system audio.")
                 .foregroundStyle(.secondary)
             HStack {
                 Button("Check again") { check() }
-                Button("Request helper screen access") { check(requestScreen: true) }
+                Button("Request screen access") { check(requestScreen: true) }
+            }
+            HStack {
                 Button("Accessibility settings") { open("Privacy_Accessibility") }
                 Button("Screen Recording settings") { open("Privacy_ScreenCapture") }
+                Button("Show built-in helper") { NSWorkspace.shared.activateFileViewerSelecting([helperBundle]) }
             }
         } header: {
             Text("Computer Use")
         } footer: {
-            Text("macOS can grant screen access separately to Meu Mac MCP and its Computer Use helper. Computer tools use the helper. After changing access, quit and reopen the affected app if macOS asks.")
+            Text("Computer Use is included in Meu Mac MCP. macOS may list its built-in helper separately in Privacy settings. Restart if macOS asks after granting access.")
         }
         .onAppear { check() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
@@ -272,7 +275,6 @@ private struct ComputerPermissionsSection: View {
     }
 
     private func check(requestScreen: Bool = false) {
-        appScreen = CGPreflightScreenCaptureAccess()
         guard let root = Bundle.main.object(forInfoDictionaryKey: "MeuMacProjectRoot") as? String else {
             helperStatus = "Local project configuration is missing."
             return
@@ -280,8 +282,7 @@ private struct ComputerPermissionsSection: View {
         let project = URL(fileURLWithPath: root)
         let module = project.appendingPathComponent("modules/mac-cua")
         let python = module.appendingPathComponent(".venv/bin/python")
-        let helper = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Applications/Meu Mac MCP Computer.app/Contents/MacOS/MeuMacComputer")
+        let helper = helperBundle.appendingPathComponent("Contents/MacOS/MeuMacComputer")
         let process = Process()
         let output = Pipe()
         process.executableURL = helper

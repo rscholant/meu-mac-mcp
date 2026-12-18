@@ -41,15 +41,11 @@ Este checkout contém o código-fonte e o `uv.lock`. O app nativo e o ambiente P
 
    Os tokens ficam no Keychain do macOS. O gateway renova o token automaticamente e migra o arquivo privado antigo após confirmar a gravação. Repita o login se revogar a conexão ou mudar o endpoint.
 
-4. Instale o auxiliar permanente do Computer Use.
+4. Em Settings → Permissions → Computer Use, use **Request screen access** para solicitar gravação de tela. O auxiliar já vem dentro de Meu Mac MCP.app. O macOS pode listar o auxiliar separadamente e pedir que você encerre e reabra o app.
 
-   ```sh
-   sh Scripts/build-computer-app.sh --install
-   ```
+   No macOS 27.3, abra também Privacidade e Segurança → System & App Protection Override. Use **Show built-in helper** para localizar o auxiliar e escolha os apps que ele pode controlar. Para começar, selecione Finder e Perguntar Primeiro.
 
-   Em Settings → Permissions → Computer Use, use **Request helper screen access** para solicitar gravação de tela ao auxiliar. O macOS pode pedir que você encerre e reabra o app. No macOS 27.3, abra também Privacidade e Segurança → System & App Protection Override. Adicione `~/Applications/Meu Mac MCP Computer.app` e escolha os apps que ele pode controlar. Para começar, selecione Finder e Perguntar Primeiro.
-
-   O build de desenvolvimento instala o auxiliar com a mesma identidade de assinatura do app. Recompile se atualizar o Python do ambiente `uv`. Trocar a identidade pode exigir nova autorização. Computer Use não captura áudio do sistema.
+   O build assina o auxiliar com a mesma identidade do app. Recompile se atualizar o Python do ambiente `uv`. Trocar a identidade pode exigir nova autorização. Computer Use não captura áudio do sistema.
 
 5. Em Settings → Clients → Codex, escolha **Configure local gateway**. O app preserva as outras entradas e cria um backup da configuração. Reinicie o Codex para carregar o servidor.
 

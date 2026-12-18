@@ -44,6 +44,8 @@ PYTHON_PACKAGES=$("$ROOT/modules/mac-cua/.venv/bin/python" -c 'import sysconfig;
 cp "$ROOT/install_codex.py" "$APP/Contents/Resources/install_codex.py"
 cp "$ROOT/LICENSE" "$ROOT/NOTICE" "$NATIVE/Resources/AppIcon.icns" "$APP/Contents/Resources/"
 sh "$ROOT/Scripts/embed-sparkle.sh" "$NATIVE/.build/debug" "$APP" "$IDENTITY" --timestamp=none
+FOOTBRIDGE_SIGN_IDENTITY="$IDENTITY" sh "$ROOT/Scripts/build-computer-app.sh" \
+    "$APP/Contents/Helpers/Meu Mac MCP Computer.app"
 
 # The native bridge is the only process that reads Apple-app data, so it alone carries the
 # privacy entitlements. The engine handles networking and authorization and needs none.
@@ -100,6 +102,9 @@ PY
     fi
     rmdir "$STAGING"
     trap - EXIT
-    FOOTBRIDGE_SIGN_IDENTITY="$IDENTITY" sh "$ROOT/Scripts/build-computer-app.sh" --install
+    LEGACY="$HOME/Applications/Meu Mac MCP Computer.app"
+    if [ -d "$LEGACY" ] && [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$LEGACY/Contents/Info.plist" 2>/dev/null || true)" = "dev.meumacmcp.computer" ]; then
+        mv "$LEGACY" "$BACKUP_DIR/Meu Mac MCP Computer-$(date +%Y%m%d%H%M%S)-$$.app"
+    fi
     printf 'Installed at %s\n' "$DEST"
 fi

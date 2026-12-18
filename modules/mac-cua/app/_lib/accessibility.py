@@ -3,10 +3,12 @@ from __future__ import annotations
 import logging
 import re
 import time
+import ctypes
 from typing import Any
 
 from ApplicationServices import (
     AXIsProcessTrustedWithOptions,
+    AXUIElementCopyAttributeValue,
     AXUIElementCreateApplication,
     AXUIElementCopyAttributeValue,
     AXUIElementCopyMultipleAttributeValues,
@@ -153,15 +155,34 @@ _CUSTOM_ACTION_NAME_MAP = {
 }
 
 
-def check_accessibility_permission(prompt: bool = False) -> bool:
+def check_accessibility_permission(prompt: bool = False, bundle_id: str | None = None) -> bool:
     """Check (and optionally prompt for) Accessibility permission.
 
     ``AXIsProcessTrustedWithOptions`` shows the system dialog when *prompt*
     is True but always returns the **current** trust state immediately —
     it never blocks waiting for the user to grant access.
     """
-    opts = {str("AXTrustedCheckOptionPrompt"): prompt}
+    opts = {"AXTrustedCheckOptionPrompt": prompt}
+    if bundle_id:
+        try:
+            import objc
+
+            services = ctypes.CDLL(
+                "/System/Library/Frameworks/ApplicationServices.framework/Frameworks/HIServices.framework/HIServices"
+            )
+            key = ctypes.c_void_p.in_dll(services, "kAXTrustedCheckOptionTargetBundleIdentifier")
+            opts[objc.objc_object(c_void_p=key.value)] = bundle_id
+        except ValueError:
+            # Older macOS versions only support process-wide permission checks.
+            pass
     return AXIsProcessTrustedWithOptions(opts)
+
+
+def can_read_app(pid: int) -> bool:
+    # Ask First is resolved by the target's AX request, which macOS may prompt for.
+    app = AXUIElementCreateApplication(pid)
+    status, _ = AXUIElementCopyAttributeValue(app, "AXRole", None)
+    return status == kAXErrorSuccess
 
 
 def create_ax_app(pid: int) -> Any:

@@ -8,6 +8,7 @@ import sys
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
 from mcp.types import (
+    CallToolResult,
     TextContent,
     ImageContent,
     Tool,
@@ -266,14 +267,13 @@ TOOL_TIMEOUT_S = 150
 
 
 @server.call_tool()
-async def handle_call_tool(name: str, arguments: dict | None) -> list[TextContent | ImageContent]:
+async def handle_call_tool(name: str, arguments: dict | None) -> list[TextContent | ImageContent] | CallToolResult:
     # Step 4: Check permissions before executing any tool
-    pending_msg = check_permissions_with_retry_guidance()
-    if pending_msg is not None:
-        return [TextContent(type="text", text=pending_msg)]
-
     loop = asyncio.get_running_loop()
     try:
+        pending_msg = check_permissions_with_retry_guidance(name, arguments or {})
+        if pending_msg is not None:
+            return CallToolResult(content=[TextContent(type="text", text=pending_msg)], isError=True)
         with server_tracer.interval(f"MCP:{name}"):
             response = await asyncio.wait_for(
                 loop.run_in_executor(None, session_mgr.execute, name, arguments or {}),
@@ -283,10 +283,10 @@ async def handle_call_tool(name: str, arguments: dict | None) -> list[TextConten
     except asyncio.TimeoutError:
         msg = f"Tool '{name}' timed out after {TOOL_TIMEOUT_S}s"
         logger.error(msg)
-        return [TextContent(type="text", text=msg)]
+        return CallToolResult(content=[TextContent(type="text", text=msg)], isError=True)
     except Exception as exc:
         traceback.print_exc(file=sys.stderr)
-        return [TextContent(type="text", text=f"Error in tool '{name}': {exc}")]
+        return CallToolResult(content=[TextContent(type="text", text=f"Error in tool '{name}': {exc}")], isError=True)
 
 
 async def run_server():

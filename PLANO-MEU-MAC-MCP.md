@@ -1,6 +1,6 @@
 # Plano de desenvolvimento: Meu Mac MCP
 
-**Estado:** gateway com inicialização independente dos backends; app instalado em `~/Applications/Footbridge.app`; integração ponta a ponta aguarda chave do host e acessos de Computer Use.
+**Estado:** app instalado em `~/Applications/Footbridge.app`; login OAuth concluído. O gateway listou calendários e observou o Finder com árvore e captura.
 
 ## Objetivo
 
@@ -12,7 +12,7 @@ Oferecer um MCP local para as tarefas mais úteis do Macuse, combinando backends
 - As dependências Python estão instaladas em `modules/mac-cua/.venv`.
 - `gateway.py` inicializa Footbridge e `mac-cua`, prefixa nomes com `apps__` e `computer__` e encaminha chamadas.
 - Footbridge lista 75 ferramentas; `mac-cua`, 9; a conexão Macuse inventariada lista 69.
-- A chave MCP do Footbridge ainda não foi configurada no host. A integração ponta a ponta segue pendente; conceder permissões somente à cópia instalada.
+- O gateway usa OAuth com renovação automática e guarda tokens privados na máquina. Calendar está habilitado como Read Only para o cliente Meu Mac MCP.
 - O gateway enumera ferramentas ao iniciar, desativa `tools/list_changed` e remove `_meta` das definições.
 - O gateway tenta iniciar cada backend isoladamente e mantém ferramentas dos backends saudáveis.
 
@@ -33,18 +33,20 @@ Manter `gateway.py` como adaptador: inicializar sessões, prefixar nomes, encami
 
 ### 2. Validar conexão local com operações sem escrita
 
-1. Criar um cliente no Footbridge e conceder acesso somente de leitura ao Calendário.
-2. Armazenar a chave na configuração local do Codex; não gravá-la no projeto.
+1. Criar um cliente no Footbridge e conceder acesso somente de leitura ao Calendário. Concluído.
+2. Executar `footbridge_oauth.py` para salvar os tokens localmente, fora do projeto. Concluído.
 3. Conectar o Codex pelo exemplo `codex-mcp.example.toml`.
 4. Conferir as ferramentas visíveis conforme as permissões concedidas.
-5. Fazer a leitura `apps__calendar_list_calendars`.
-6. Conceder Acessibilidade e Gravação de Tela ao `mac-cua`; observar o Finder com `computer__get_app_state`.
+5. Fazer a leitura `apps__calendar_list_calendars`. Concluída pelo gateway local.
+6. Observar o Finder com `computer__get_app_state`. Concluído com árvore e captura. Nesta sessão, o macOS atribui a solicitação ao ChatGPT/Codex, configurado para perguntar primeiro ao controlar o Finder.
 
 **Critério de saída:** chamadas de ambos os backends funcionam; quando um deles está indisponível, o Codex ainda pode usar o outro e recebe um diagnóstico claro. Nenhuma ação de escrita entra neste marco.
 
 ### 3. Construir matriz de capacidades
 
 Comparar Macuse, Footbridge e `mac-cua` operação por operação nos três grupos aprovados. Para cada linha, registrar estado (completa, parcial, ausente ou não verificada), entrada e saída, permissões, efeitos de escrita, riscos de resultado incerto e tratamento de erros.
+
+A comparação por código está em [MATRIZ-CAPACIDADES.md](MATRIZ-CAPACIDADES.md). A validação no Mac continua na etapa 2.
 
 Priorizar tarefas reais dentro de cada grupo. Números de ferramentas servem como inventário; não medem equivalência.
 
@@ -60,6 +62,6 @@ Depois do fluxo principal, verificar se o Codex suporta os metadados `_meta` usa
 
 - O Codex vê e chama ferramentas dos backends disponíveis.
 - Falha de um backend não derruba o outro; falha de ambos encerra com diagnóstico claro.
-- A chave não aparece em arquivos versionados nem em logs.
+- Tokens e chaves não aparecem em arquivos versionados nem em logs.
 - Escritas e ações irreversíveis ficam fora do primeiro marco.
 - Documentação reflete permissões, disponibilidade parcial e limitações observadas.

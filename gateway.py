@@ -6,39 +6,48 @@ from __future__ import annotations
 import asyncio
 import os
 import sys
+import sysconfig
 from contextlib import AsyncExitStack
 from pathlib import Path
 from typing import Any
 
+import httpx
 from mcp import ClientSession, StdioServerParameters, types
 from mcp.client.stdio import stdio_client
+from mcp.client.streamable_http import streamable_http_client
 from mcp.server.lowlevel import NotificationOptions, Server
 from mcp.server.stdio import stdio_server
+
+from footbridge_oauth import FootbridgeAuth, access_token, endpoint
 
 
 ROOT = Path(__file__).resolve().parent
 MAC_CUA = ROOT / "modules" / "mac-cua"
 MAC_CUA_PYTHON = MAC_CUA / ".venv" / "bin" / "python"
 MAC_CUA_MAIN = MAC_CUA / "main.py"
+COMPUTER_APP = Path.home() / "Applications/Meu Mac MCP Computer.app/Contents/MacOS/MeuMacComputer"
 FOOTBRIDGE_ENGINE = ROOT / "Native" / ".build" / "Footbridge.app" / "Contents" / "Helpers" / "footbridge-engine"
 
 
-def configured_upstreams() -> tuple[list[tuple[str, StdioServerParameters]], list[tuple[str, str]]]:
+def configured_upstreams() -> tuple[list[tuple[str, StdioServerParameters | str]], list[tuple[str, str]]]:
     """Return ready backends and startup problems, checked independently."""
-    upstreams: list[tuple[str, StdioServerParameters]] = []
+    upstreams: list[tuple[str, StdioServerParameters | str]] = []
     failures: list[tuple[str, str]] = []
     api_key = os.environ.get("FOOTBRIDGE_API_KEY", "").strip()
 
     apps_problems: list[str] = []
-    if not api_key:
-        apps_problems.append("FOOTBRIDGE_API_KEY não definida")
-    if not FOOTBRIDGE_ENGINE.is_file():
-        apps_problems.append(f"engine ausente: {FOOTBRIDGE_ENGINE}")
-    elif not os.access(FOOTBRIDGE_ENGINE, os.X_OK):
-        apps_problems.append(f"engine sem permissão de execução: {FOOTBRIDGE_ENGINE}")
+    if api_key:
+        if not FOOTBRIDGE_ENGINE.is_file() or not os.access(FOOTBRIDGE_ENGINE, os.X_OK):
+            apps_problems.append(f"engine ausente ou sem permissão: {FOOTBRIDGE_ENGINE}")
+    else:
+        try:
+            url = endpoint()
+            access_token(url)
+        except (OSError, ValueError, KeyError, RuntimeError, httpx.HTTPError) as exc:
+            apps_problems.append(f"OAuth local indisponível ({type(exc).__name__}). Execute footbridge_oauth.py com o Footbridge aberto.")
     if apps_problems:
         failures.append(("apps", "; ".join(apps_problems)))
-    else:
+    elif api_key:
         upstreams.append((
             "apps",
             StdioServerParameters(
@@ -48,8 +57,12 @@ def configured_upstreams() -> tuple[list[tuple[str, StdioServerParameters]], lis
                 cwd=str(ROOT),
             ),
         ))
+    else:
+        upstreams.append(("apps", url))
 
     computer_problems: list[str] = []
+    if not COMPUTER_APP.is_file() or not os.access(COMPUTER_APP, os.X_OK):
+        computer_problems.append("app do Computer Use ausente. Execute sh Scripts/build-computer-app.sh --install.")
     if not MAC_CUA_PYTHON.is_file():
         computer_problems.append(f"Python do mac-cua ausente: {MAC_CUA_PYTHON}")
     elif not os.access(MAC_CUA_PYTHON, os.X_OK):
@@ -62,9 +75,12 @@ def configured_upstreams() -> tuple[list[tuple[str, StdioServerParameters]], lis
         upstreams.append((
             "computer",
             StdioServerParameters(
-                command=str(MAC_CUA_PYTHON),
+                command=str(COMPUTER_APP),
                 args=[str(MAC_CUA_MAIN)],
-                env={},
+                env={
+                    "PYTHONHOME": str(MAC_CUA_PYTHON.resolve().parent.parent),
+                    "PYTHONPATH": os.pathsep.join((str(MAC_CUA), sysconfig.get_path("purelib"))),
+                },
                 cwd=str(MAC_CUA),
             ),
         ))
@@ -81,13 +97,21 @@ def safe_error(exc: Exception, secret: str) -> str:
 
 async def connect_backend(
     parent_stack: AsyncExitStack,
-    parameters: StdioServerParameters,
+    parameters: StdioServerParameters | str,
 ) -> tuple[ClientSession, list[types.Tool]]:
     """Open one backend atomically; failed startup closes its partial resources."""
     backend_stack = AsyncExitStack()
     await backend_stack.__aenter__()
     try:
-        read_stream, write_stream = await backend_stack.enter_async_context(stdio_client(parameters))
+        if isinstance(parameters, str):
+            client = await backend_stack.enter_async_context(httpx.AsyncClient(
+                auth=FootbridgeAuth(parameters), timeout=httpx.Timeout(30, read=300), trust_env=False,
+            ))
+            read_stream, write_stream, _ = await backend_stack.enter_async_context(
+                streamable_http_client(parameters, http_client=client)
+            )
+        else:
+            read_stream, write_stream = await backend_stack.enter_async_context(stdio_client(parameters))
         session = await backend_stack.enter_async_context(ClientSession(read_stream, write_stream))
         await session.initialize()
         result = await session.list_tools()

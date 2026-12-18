@@ -249,7 +249,9 @@ func (n *tsNode) ListenFunnel(ctx context.Context) (net.Listener, error) {
 	}
 	done := make(chan result, 1)
 	go func() {
-		ln, err := n.srv.ListenFunnel("tcp", ":443", tsnet.FunnelOnly())
+		// MagicDNS can resolve the public name to the node's tailnet IP on this
+		// Mac. Serve both routes through the same authenticated HTTP handler.
+		ln, err := n.srv.ListenFunnel("tcp", ":443")
 		done <- result{ln, err}
 	}()
 	select {

@@ -124,6 +124,7 @@ enum PermissionStatus: Equatable {
     case restricted
     case limited(String)
     case lastChecked(String)
+    case settingsConfirmed(Bool)
     case notGrantedInSettings
     case appNotRunning
     case unavailable(String)
@@ -138,6 +139,7 @@ enum PermissionStatus: Equatable {
         case .restricted: "Restricted by macOS"
         case .limited(let detail): detail
         case .lastChecked(let detail): "\(detail) · last checked"
+        case .settingsConfirmed(let allowed): "\(allowed ? "Allowed" : "Denied") · confirmed in Settings"
         case .notGrantedInSettings: "Not enabled"
         case .appNotRunning: "Unknown · app closed"
         case .unavailable(let detail): detail
@@ -145,6 +147,12 @@ enum PermissionStatus: Equatable {
     }
 
     var isGranted: Bool { self == .granted }
+    var isRecordedAutomation: Bool {
+        switch self {
+        case .lastChecked, .settingsConfirmed: true
+        default: false
+        }
+    }
 }
 
 @MainActor
@@ -384,10 +392,18 @@ final class PermissionCenter: ObservableObject {
             return status
         case .appNotRunning:
             guard let previous = defaults.string(forKey: key) else { return .appNotRunning }
+            if previous == "settings:allowed" { return .settingsConfirmed(true) }
+            if previous == "settings:denied" { return .settingsConfirmed(false) }
             return .lastChecked(previous)
         default:
             return status
         }
+    }
+
+    func recordAutomationSetting(_ allowed: Bool, for kind: PermissionKind) {
+        guard kind.automationBundleIdentifier != nil else { return }
+        defaults.set(allowed ? "settings:allowed" : "settings:denied", forKey: "permissions.automation.\(kind.rawValue)")
+        statuses[kind] = .settingsConfirmed(allowed)
     }
 
     private func refreshAutomation(_ kind: PermissionKind, bundleIdentifier: String) {

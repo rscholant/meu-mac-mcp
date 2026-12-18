@@ -376,10 +376,13 @@ private struct PermissionRow: View {
         } else if status == .requesting || status == .checking {
             ProgressView()
                 .controlSize(.small)
-        } else if status == .appNotRunning {
-            Button("Settings") { permissions.openSystemSettings(for: kind) }
-        } else if case .lastChecked = status {
-            Button("Settings") { permissions.openSystemSettings(for: kind) }
+        } else if status == .appNotRunning || status.isRecordedAutomation {
+            Menu("Settings") {
+                Button("Open System Settings") { permissions.openSystemSettings(for: kind) }
+                Divider()
+                Button("Record Allowed from Settings") { permissions.recordAutomationSetting(true, for: kind) }
+                Button("Record Denied from Settings") { permissions.recordAutomationSetting(false, for: kind) }
+            }
         } else if status.isGranted {
             Image(systemName: "checkmark.circle.fill")
                 .foregroundStyle(Palette.grassGreen)
@@ -397,7 +400,7 @@ private struct PermissionRow: View {
 
     private func tint(for status: PermissionStatus) -> Color {
         switch status {
-        case .granted: Palette.grassGreen
+        case .granted, .settingsConfirmed(true): Palette.grassGreen
         case .notRequested, .requesting, .checking, .appNotRunning, .limited, .lastChecked: Palette.chromeYellow
         default: Palette.oxideOrange
         }

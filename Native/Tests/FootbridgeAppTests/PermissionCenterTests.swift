@@ -97,4 +97,14 @@ final class PermissionCenterTests: XCTestCase {
             .lastChecked("Denied")
         )
     }
+
+    @MainActor
+    func testSettingsConfirmationIsInformationalAndReplacedByLiveCheck() {
+        defaults.set("settings:allowed", forKey: "permissions.automation.notesAutomation")
+        let confirmed = PermissionCenter.automationDisplayStatus(.appNotRunning, kind: .notesAutomation, defaults: defaults)
+        XCTAssertEqual(confirmed, .settingsConfirmed(true))
+        XCTAssertFalse(confirmed.isGranted)
+        XCTAssertEqual(PermissionCenter.automationDisplayStatus(.denied, kind: .notesAutomation, defaults: defaults), .denied)
+        XCTAssertEqual(PermissionCenter.automationDisplayStatus(.appNotRunning, kind: .notesAutomation, defaults: defaults), .lastChecked("Denied"))
+    }
 }

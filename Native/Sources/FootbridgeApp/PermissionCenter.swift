@@ -32,8 +32,8 @@ enum PermissionKind: String, CaseIterable, Identifiable {
         case .mailAutomation: "Mail"
         case .notesAutomation: "Notes"
         case .messagesAutomation: "Messages"
-        case .calendarAutomation: "Calendar"
-        case .remindersAutomation: "Reminders"
+        case .calendarAutomation: "Calendar Automation"
+        case .remindersAutomation: "Reminders Automation"
         case .shortcutsAutomation: "Shortcuts Events"
         case .fullDiskAccess: "Full Disk Access"
         case .localNetwork: "Local Network"
@@ -123,6 +123,7 @@ enum PermissionStatus: Equatable {
     case denied
     case restricted
     case limited(String)
+    case lastChecked(String)
     case notGrantedInSettings
     case appNotRunning
     case unavailable(String)
@@ -136,8 +137,9 @@ enum PermissionStatus: Equatable {
         case .denied: "Denied"
         case .restricted: "Restricted by macOS"
         case .limited(let detail): detail
+        case .lastChecked(let detail): "\(detail) · last checked"
         case .notGrantedInSettings: "Not enabled"
-        case .appNotRunning: "App closed"
+        case .appNotRunning: "Unknown · app closed"
         case .unavailable(let detail): detail
         }
     }
@@ -168,6 +170,7 @@ final class PermissionCenter: ObservableObject {
         self?.statuses[.location] = status
     }
     private var activationObserver: NSObjectProtocol?
+    private var workspaceObservers: [NSObjectProtocol] = []
 
     init(defaults: UserDefaults = .standard, localNetworkCheck: LocalNetworkCheck? = nil) {
         self.defaults = defaults
@@ -185,6 +188,25 @@ final class PermissionCenter: ObservableObject {
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.refreshAll() }
         }
+        for name in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification] {
+            workspaceObservers.append(NSWorkspace.shared.notificationCenter.addObserver(
+                forName: name, object: nil, queue: .main
+            ) { [weak self] notification in
+                guard let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
+                      let bundleID = app.bundleIdentifier else { return }
+                MainActor.assumeIsolated {
+                    guard let self, let kind = PermissionKind.allCases.first(where: {
+                        $0.automationBundleIdentifier == bundleID
+                    }), self.status(for: kind) != .requesting else { return }
+                    self.refreshAutomation(kind, bundleIdentifier: bundleID)
+                }
+            })
+        }
+    }
+
+    deinit {
+        if let activationObserver { NotificationCenter.default.removeObserver(activationObserver) }
+        for observer in workspaceObservers { NSWorkspace.shared.notificationCenter.removeObserver(observer) }
     }
 
     func status(for kind: PermissionKind) -> PermissionStatus {
@@ -354,9 +376,18 @@ final class PermissionCenter: ObservableObject {
         }
     }
 
-    func checkAutomation(_ kind: PermissionKind) {
-        guard let bundleIdentifier = kind.automationBundleIdentifier else { return }
-        refreshAutomation(kind, bundleIdentifier: bundleIdentifier)
+    static func automationDisplayStatus(_ status: PermissionStatus, kind: PermissionKind, defaults: UserDefaults) -> PermissionStatus {
+        let key = "permissions.automation.\(kind.rawValue)"
+        switch status {
+        case .granted, .denied, .notRequested:
+            defaults.set(status.label, forKey: key)
+            return status
+        case .appNotRunning:
+            guard let previous = defaults.string(forKey: key) else { return .appNotRunning }
+            return .lastChecked(previous)
+        default:
+            return status
+        }
     }
 
     private func refreshAutomation(_ kind: PermissionKind, bundleIdentifier: String) {
@@ -368,7 +399,9 @@ final class PermissionCenter: ObservableObject {
             let status = await Task.detached(priority: .utility) {
                 Self.automationStatus(bundleIdentifier: bundleIdentifier, askUserIfNeeded: false)
             }.value
-            if statuses[kind] != .requesting { statuses[kind] = status }
+            if statuses[kind] != .requesting {
+                statuses[kind] = Self.automationDisplayStatus(status, kind: kind, defaults: defaults)
+            }
         }
     }
 
@@ -382,7 +415,7 @@ final class PermissionCenter: ObservableObject {
             let status = await Task.detached(priority: .userInitiated) {
                 Self.automationStatus(bundleIdentifier: bundleIdentifier, askUserIfNeeded: true)
             }.value
-            statuses[kind] = status
+            statuses[kind] = Self.automationDisplayStatus(status, kind: kind, defaults: defaults)
         }
     }
 

@@ -74,4 +74,27 @@ final class PermissionCenterTests: XCTestCase {
             XCTAssertEqual(center.status(for: kind), PermissionCenter.currentStatus(for: kind))
         }
     }
+
+    @MainActor
+    func testClosedAutomationUsesLastCheckWithoutClaimingCurrentAccess() {
+        XCTAssertEqual(
+            PermissionCenter.automationDisplayStatus(.appNotRunning, kind: .notesAutomation, defaults: defaults),
+            .appNotRunning
+        )
+        XCTAssertEqual(
+            PermissionCenter.automationDisplayStatus(.granted, kind: .notesAutomation, defaults: defaults),
+            .granted
+        )
+        let cached = PermissionCenter.automationDisplayStatus(.appNotRunning, kind: .notesAutomation, defaults: defaults)
+        XCTAssertEqual(cached, .lastChecked("Allowed"))
+        XCTAssertFalse(cached.isGranted)
+        XCTAssertEqual(
+            PermissionCenter.automationDisplayStatus(.denied, kind: .notesAutomation, defaults: defaults),
+            .denied
+        )
+        XCTAssertEqual(
+            PermissionCenter.automationDisplayStatus(.appNotRunning, kind: .notesAutomation, defaults: defaults),
+            .lastChecked("Denied")
+        )
+    }
 }

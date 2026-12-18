@@ -43,10 +43,10 @@ private struct MenuBarLabel: View {
 
     var body: some View {
         if let tag = updates.availableTag {
-            Label("Footbridge update available: \(tag)", systemImage: "arrow.down.circle.fill")
+            Label("Meu Mac MCP update available: \(tag)", systemImage: "arrow.down.circle.fill")
         } else {
             Label {
-                Text("Footbridge")
+                Text("Meu Mac MCP")
             } icon: {
                 Image(nsImage: MenuBarIcon.image)
             }
@@ -68,8 +68,13 @@ private struct MenuPopover: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center) {
-                Text("Footbridge")
-                    .font(.headline)
+                Image(nsImage: MenuBarIcon.image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 28, height: 24)
+                    .foregroundStyle(Palette.teal)
+                    .accessibilityHidden(true)
+                Text("Meu Mac MCP").font(.headline)
                 Spacer()
                 StateDot(color: model.engineState.tint)
                 Text(model.engineState.label)
@@ -183,7 +188,7 @@ private struct MenuPopover: View {
                 SettingsWindowController.shared.show(model: model, section: .permissions)
             }
             PopoverLink(
-                title: "About Footbridge",
+                title: "About Meu Mac MCP",
                 value: updates.availableTag.map { "Update: \($0)" } ?? updates.version ?? "Version unavailable"
             ) {
                 SettingsWindowController.shared.show(model: model, section: .about)

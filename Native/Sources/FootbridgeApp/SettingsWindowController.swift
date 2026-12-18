@@ -25,7 +25,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             )
             hosting.sceneBridgingOptions = [.toolbars, .title]
             let window = NSWindow(contentViewController: hosting)
-            window.title = "Footbridge Settings"
+            window.title = "Meu Mac MCP Settings"
             window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
             window.isReleasedWhenClosed = false
             window.delegate = self

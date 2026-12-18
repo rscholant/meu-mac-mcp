@@ -60,7 +60,7 @@ struct SettingsView: View {
             detail
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
-        .alert("Footbridge", isPresented: errorBinding) {
+        .alert("Meu Mac MCP", isPresented: errorBinding) {
             Button("OK", role: .cancel) {
                 model.errorMessage = nil
             }

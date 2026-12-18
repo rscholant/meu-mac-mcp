@@ -13,7 +13,7 @@ struct AboutSettings: View {
                         .frame(width: 56, height: 56)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("Footbridge")
+                        Text("Meu Mac MCP")
                             .font(.title2.weight(.semibold))
                         Text(versionLabel)
                             .foregroundStyle(.secondary)

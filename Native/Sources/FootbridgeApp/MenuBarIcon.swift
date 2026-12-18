@@ -41,7 +41,7 @@ enum MenuBarIcon {
             return true
         }
         image.isTemplate = true
-        image.accessibilityDescription = "Footbridge"
+        image.accessibilityDescription = "Meu Mac MCP"
         return image
     }()
 }

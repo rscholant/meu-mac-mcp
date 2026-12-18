@@ -10,7 +10,6 @@ import os
 import secrets
 import stat
 import sys
-import tempfile
 import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -18,6 +17,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 import httpx
+import mac_keychain
 
 
 RUNTIME = Path.home() / "Library/Application Support/Footbridge/runtime.json"
@@ -57,7 +57,7 @@ def locked_store():
         yield
 
 
-def read_store() -> dict:
+def read_legacy_store() -> dict:
     fd = os.open(STORE / "oauth.json", os.O_RDONLY | os.O_NOFOLLOW)
     with os.fdopen(fd) as file:
         info = os.fstat(file.fileno())
@@ -66,17 +66,20 @@ def read_store() -> dict:
         return json.load(file)
 
 
-def save_store(data: dict) -> None:
-    fd, name = tempfile.mkstemp(dir=STORE, prefix=".oauth-")
+def read_store() -> dict:
     try:
-        with os.fdopen(fd, "w") as file:
-            json.dump(data, file)
-            file.flush()
-            os.fsync(file.fileno())
-        os.replace(name, STORE / "oauth.json")
-    finally:
-        if os.path.exists(name):
-            os.unlink(name)
+        return json.loads(mac_keychain.read())
+    except KeyError:
+        data = read_legacy_store()
+        save_store(data)
+        if json.loads(mac_keychain.read()) != data:
+            raise RuntimeError("Não foi possível confirmar a migração para o Keychain.")
+        (STORE / "oauth.json").unlink()
+        return data
+
+
+def save_store(data: dict) -> None:
+    mac_keychain.write(json.dumps(data).encode())
 
 
 def metadata(client: httpx.Client, url: str) -> dict:

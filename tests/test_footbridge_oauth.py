@@ -32,16 +32,31 @@ class OAuthTests(unittest.TestCase):
                                               "refresh_token": "rotated", "expires_in": 3600})
 
         client = httpx.Client(transport=httpx.MockTransport(respond))
-        with tempfile.TemporaryDirectory() as directory, patch.object(oauth, "STORE", Path(directory) / "private"):
+        keychain = {}
+        with tempfile.TemporaryDirectory() as directory, \
+             patch.object(oauth, "STORE", Path(directory) / "private"), \
+             patch.object(oauth.mac_keychain, "read", side_effect=lambda: keychain["value"]), \
+             patch.object(oauth.mac_keychain, "write", side_effect=lambda value: keychain.update(value=value)):
             with oauth.locked_store():
                 oauth.save_store({"endpoint": url, "client_id": "client", "tokens": {
                     "access_token": "expired", "refresh_token": "old", "expires_at": time.time() - 1,
                 }})
             with patch.object(oauth.httpx, "Client", return_value=client):
                 self.assertEqual(oauth.access_token(url), "new")
-            stored = oauth.STORE / "oauth.json"
-            self.assertEqual(stored.stat().st_mode & 0o077, 0)
-            self.assertEqual(json.loads(stored.read_text())["tokens"]["refresh_token"], "rotated")
+            self.assertFalse((oauth.STORE / "oauth.json").exists())
+            self.assertEqual(json.loads(keychain["value"])["tokens"]["refresh_token"], "rotated")
+
+    def test_migrates_legacy_only_after_keychain_confirmation(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(oauth, "STORE", Path(directory) / "private"):
+            oauth.private_directory()
+            legacy = oauth.STORE / "oauth.json"
+            legacy.write_text('{"client_id":"old"}')
+            legacy.chmod(0o600)
+            with patch.object(oauth.mac_keychain, "read", side_effect=[KeyError(), b'{"client_id":"old"}']), \
+                 patch.object(oauth.mac_keychain, "write") as write:
+                self.assertEqual(oauth.read_store(), {"client_id": "old"})
+                write.assert_called_once()
+            self.assertFalse(legacy.exists())
 
 
 if __name__ == "__main__":

@@ -219,7 +219,7 @@ private struct PermissionsSettings: View {
             } header: {
                 Text("macOS permissions")
             } footer: {
-                Text("Clients still need an explicit grant for each integration. Full Disk Access is checked on request against Mail and Messages data.")
+                Text("Clients still need an explicit grant for each integration. Automation is checked without opening apps. If a target is closed, macOS cannot report its status. Full Disk Access is checked on request.")
             }
 
             Section("Shortcuts") {
@@ -376,6 +376,8 @@ private struct PermissionRow: View {
         } else if status == .requesting || status == .checking {
             ProgressView()
                 .controlSize(.small)
+        } else if status == .appNotRunning {
+            Button("Check access") { permissions.checkAutomation(kind) }
         } else if status.isGranted {
             Image(systemName: "checkmark.circle.fill")
                 .foregroundStyle(Palette.grassGreen)

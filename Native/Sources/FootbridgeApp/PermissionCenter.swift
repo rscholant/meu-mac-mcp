@@ -137,7 +137,7 @@ enum PermissionStatus: Equatable {
         case .restricted: "Restricted by macOS"
         case .limited(let detail): detail
         case .notGrantedInSettings: "Not enabled"
-        case .appNotRunning: "Not checked"
+        case .appNotRunning: "App closed"
         case .unavailable(let detail): detail
         }
     }
@@ -162,7 +162,7 @@ final class PermissionCenter: ObservableObject {
 
     private let defaults: UserDefaults
     private let startLocalNetworkCheck: LocalNetworkCheck
-    private var checkingDataAuthorization = false
+    private var checkingAutomation: Set<PermissionKind> = []
     private var localNetworkCheck: AnyObject?
     private lazy var locationAuthorization = LocationAuthorization { [weak self] status in
         self?.statuses[.location] = status
@@ -197,7 +197,6 @@ final class PermissionCenter: ObservableObject {
 
     func refreshAll() {
         for kind in PermissionKind.allCases where status(for: kind) != .requesting {
-            if [.contacts, .calendars, .reminders].contains(kind) { continue }
             if kind == .fullDiskAccess {
                 // Opening protected stores can itself trigger a macOS privacy prompt.
                 if statuses[kind] == nil { statuses[kind] = .unavailable("Not checked") }
@@ -216,34 +215,6 @@ final class PermissionCenter: ObservableObject {
             } else {
                 statuses[kind] = Self.currentStatus(for: kind)
             }
-        }
-        refreshDataAuthorization()
-    }
-
-    private func refreshDataAuthorization() {
-        guard !checkingDataAuthorization else { return }
-        checkingDataAuthorization = true
-        let bridge = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/footbridge-native-bridge")
-        Task {
-            let data = await Task.detached(priority: .utility) {
-                Self.bridgeCall("permissions.data_authorization", bridge: bridge)
-            }.value
-            checkingDataAuthorization = false
-            guard let data, let values = try? JSONDecoder().decode([String: String].self, from: data) else { return }
-            for kind in [PermissionKind.contacts, .calendars, .reminders] where statuses[kind] != .requesting {
-                if let value = values[kind.rawValue] { statuses[kind] = Self.dataStatus(value) }
-            }
-        }
-    }
-
-    private static func dataStatus(_ value: String) -> PermissionStatus {
-        switch value {
-        case "authorized": .granted
-        case "not_determined": .notRequested
-        case "denied": .denied
-        case "restricted": .restricted
-        case "write_only", "limited": .limited("Limited access")
-        default: .unavailable("Unknown state")
         }
     }
 
@@ -303,18 +274,14 @@ final class PermissionCenter: ObservableObject {
         switch kind {
         case .contacts, .calendars, .reminders:
             statuses[kind] = .requesting
-            let bridge = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/footbridge-native-bridge")
             Task {
-                let data = await Task.detached(priority: .userInitiated) {
-                    Self.bridgeCall("permissions.request", params: ["kind": kind.rawValue], bridge: bridge)
-                }.value
-                if let data, let result = try? JSONDecoder().decode([String: String].self, from: data),
-                   let value = result["status"] {
-                    statuses[kind] = Self.dataStatus(value)
-                    if kind == .contacts { onContactsChanged?() }
-                } else {
-                    statuses[kind] = .unavailable("Could not request access from the native bridge")
+                switch kind {
+                case .contacts: _ = try? await CNContactStore().requestAccess(for: .contacts)
+                case .calendars: _ = try? await EKEventStore().requestFullAccessToEvents()
+                default: _ = try? await EKEventStore().requestFullAccessToReminders()
                 }
+                statuses[kind] = Self.currentStatus(for: kind)
+                if kind == .contacts { onContactsChanged?() }
             }
         case .mailAutomation, .notesAutomation, .messagesAutomation,
              .calendarAutomation, .remindersAutomation, .shortcutsAutomation:
@@ -368,7 +335,7 @@ final class PermissionCenter: ObservableObject {
 
     func canRequestInApp(_ kind: PermissionKind) -> Bool {
         switch status(for: kind) {
-        case .notRequested, .appNotRunning:
+        case .notRequested:
             kind != .fullDiskAccess
         case .limited:
             kind == .calendars || kind == .reminders
@@ -387,19 +354,21 @@ final class PermissionCenter: ObservableObject {
         }
     }
 
+    func checkAutomation(_ kind: PermissionKind) {
+        guard let bundleIdentifier = kind.automationBundleIdentifier else { return }
+        refreshAutomation(kind, bundleIdentifier: bundleIdentifier)
+    }
+
     private func refreshAutomation(_ kind: PermissionKind, bundleIdentifier: String) {
-        guard !NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier).isEmpty else {
-            if statuses[kind] == nil || statuses[kind] == .requesting {
-                statuses[kind] = .appNotRunning
-            }
-            return
-        }
-        Task.detached(priority: .utility) {
-            let status = Self.automationStatus(bundleIdentifier: bundleIdentifier, askUserIfNeeded: false)
-            await MainActor.run { [weak self] in
-                guard self?.statuses[kind] != .requesting else { return }
-                self?.statuses[kind] = status
-            }
+        guard !checkingAutomation.contains(kind) else { return }
+        checkingAutomation.insert(kind)
+        statuses[kind] = .checking
+        Task { @MainActor in
+            defer { checkingAutomation.remove(kind) }
+            let status = await Task.detached(priority: .utility) {
+                Self.automationStatus(bundleIdentifier: bundleIdentifier, askUserIfNeeded: false)
+            }.value
+            if statuses[kind] != .requesting { statuses[kind] = status }
         }
     }
 
@@ -427,6 +396,7 @@ final class PermissionCenter: ObservableObject {
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.activates = false
         configuration.hides = true
+        configuration.addsToRecentItems = false
         do {
             _ = try await NSWorkspace.shared.openApplication(at: url, configuration: configuration)
         } catch {
@@ -474,7 +444,7 @@ final class PermissionCenter: ObservableObject {
         value.utf8.reduce(0) { ($0 << 8) | UInt32($1) }
     }
 
-    private static func currentStatus(for kind: PermissionKind) -> PermissionStatus {
+    static func currentStatus(for kind: PermissionKind) -> PermissionStatus {
         switch kind {
         case .contacts:
             switch CNContactStore.authorizationStatus(for: .contacts) {

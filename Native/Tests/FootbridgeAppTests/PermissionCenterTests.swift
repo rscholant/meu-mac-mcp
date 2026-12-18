@@ -65,4 +65,13 @@ final class PermissionCenterTests: XCTestCase {
         XCTAssertEqual(relaunched.status(for: .localNetwork), .notRequested)
         XCTAssertTrue(relaunch.completions.isEmpty)
     }
+
+    @MainActor
+    func testRefreshReadsDataPermissionsWithoutRequesting() {
+        let center = PermissionCenter(defaults: defaults)
+        center.refreshAll()
+        for kind in [PermissionKind.contacts, .calendars, .reminders] {
+            XCTAssertEqual(center.status(for: kind), PermissionCenter.currentStatus(for: kind))
+        }
+    }
 }

@@ -1,4 +1,5 @@
 import asyncio
+import json
 import logging
 import sys
 
@@ -69,4 +70,13 @@ async def main():
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    if sys.argv[1:] == ["--permission-status"]:
+        from app._lib.accessibility import check_accessibility_permission
+        from app._lib.screenshot import check_screen_recording_permission
+
+        print(json.dumps({
+            "accessibility": bool(check_accessibility_permission()),
+            "screen": bool(check_screen_recording_permission()),
+        }))
+    else:
+        asyncio.run(main())

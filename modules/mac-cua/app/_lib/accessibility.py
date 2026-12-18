@@ -8,7 +8,6 @@ from typing import Any
 
 from ApplicationServices import (
     AXIsProcessTrustedWithOptions,
-    AXUIElementCopyAttributeValue,
     AXUIElementCreateApplication,
     AXUIElementCopyAttributeValue,
     AXUIElementCopyMultipleAttributeValues,

@@ -210,6 +210,7 @@ private struct PermissionsSettings: View {
 
     var body: some View {
         Form {
+            ComputerPermissionsSection()
             Section {
                 ForEach(PermissionKind.allCases) { kind in
                     PermissionRow(kind: kind, permissions: permissions)
@@ -226,12 +227,71 @@ private struct PermissionsSettings: View {
             }
 
             Section {
-                Toggle("Show this window when Footbridge starts", isOn: $showSetupAtLaunch)
+                Toggle("Show this window when Meu Mac MCP starts", isOn: $showSetupAtLaunch)
             }
         }
         .formStyle(.grouped)
         .padding(24)
         .navigationTitle("Permissions")
+    }
+}
+
+private struct ComputerPermissionsSection: View {
+    @State private var status = "Not checked"
+
+    var body: some View {
+        Section {
+            Text(status).foregroundStyle(.secondary)
+            HStack {
+                Button("Check again") { check() }
+                Button("Accessibility settings") { open("Privacy_Accessibility") }
+                Button("Screen Recording settings") { open("Privacy_ScreenCapture") }
+            }
+        } header: {
+            Text("Computer Use")
+        } footer: {
+            Text("macOS may attribute access to Codex or its helper. Target app access is checked when a computer tool runs. If no plus button appears, trigger the tool and follow the macOS prompt.")
+        }
+        .onAppear { check() }
+    }
+
+    private func open(_ anchor: String) {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(anchor)") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    private func check() {
+        guard let root = Bundle.main.object(forInfoDictionaryKey: "MeuMacProjectRoot") as? String else {
+            status = "Local project configuration is missing."
+            return
+        }
+        let project = URL(fileURLWithPath: root)
+        let module = project.appendingPathComponent("modules/mac-cua")
+        let python = module.appendingPathComponent(".venv/bin/python")
+        let helper = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Applications/Meu Mac MCP Computer.app/Contents/MacOS/MeuMacComputer")
+        let process = Process()
+        let output = Pipe()
+        process.executableURL = helper
+        process.arguments = [module.appendingPathComponent("main.py").path, "--permission-status"]
+        process.environment = ProcessInfo.processInfo.environment.merging([
+            "PYTHONHOME": python.resolvingSymlinksInPath().deletingLastPathComponent().deletingLastPathComponent().path,
+            "PYTHONPATH": module.path + ":" + (Bundle.main.object(forInfoDictionaryKey: "MeuMacPythonPackages") as? String ?? "")
+        ]) { _, new in new }
+        process.standardOutput = output
+        process.terminationHandler = { _ in
+            let data = output.fileHandleForReading.readDataToEndOfFile()
+            let values = (try? JSONSerialization.jsonObject(with: data)) as? [String: Bool]
+            DispatchQueue.main.async {
+                guard let values, let ax = values["accessibility"], let screen = values["screen"] else {
+                    status = "Could not check the Computer Use helper."
+                    return
+                }
+                status = "Accessibility: \(ax ? "Allowed" : "Not granted") · Screen Recording: \(screen ? "Allowed" : "Not granted")"
+            }
+        }
+        do { try process.run() } catch { status = "Computer Use helper unavailable: \(error.localizedDescription)" }
     }
 }
 

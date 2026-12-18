@@ -9,7 +9,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     static let showAtLaunchKey = "setup.showSettingsAtLaunch"
 
     static var showsAtLaunch: Bool {
-        UserDefaults.standard.object(forKey: showAtLaunchKey) as? Bool ?? true
+        UserDefaults.standard.object(forKey: showAtLaunchKey) as? Bool ?? false
     }
 
     private var window: NSWindow?

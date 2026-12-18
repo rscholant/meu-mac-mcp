@@ -100,5 +100,6 @@ PY
     fi
     rmdir "$STAGING"
     trap - EXIT
+    FOOTBRIDGE_SIGN_IDENTITY="$IDENTITY" sh "$ROOT/Scripts/build-computer-app.sh" --install
     printf 'Installed at %s\n' "$DEST"
 fi

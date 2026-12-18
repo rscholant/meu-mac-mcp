@@ -3,6 +3,7 @@ import Contacts
 import CoreLocation
 import CoreServices
 import EventKit
+import FootbridgeNative
 import Foundation
 import Network
 
@@ -151,14 +152,17 @@ final class PermissionCenter: ObservableObject {
 
     /// Set once macOS has answered for Local Network, so checking at launch doesn't show its prompt.
     static let localNetworkAnsweredKey = "permissions.localNetworkAnswered"
+    static let localNetworkResultKey = "permissions.localNetworkResult"
 
     @Published private(set) var statuses: [PermissionKind: PermissionStatus] = [:]
+    @Published private(set) var diskAccessReport: DiskAccessReport?
+    private static let diskReportKey = "permissions.diskAccessReport"
 
     var onContactsChanged: (() -> Void)?
 
     private let defaults: UserDefaults
     private let startLocalNetworkCheck: LocalNetworkCheck
-    private let eventStore = EKEventStore()
+    private var checkingDataAuthorization = false
     private var localNetworkCheck: AnyObject?
     private lazy var locationAuthorization = LocationAuthorization { [weak self] status in
         self?.statuses[.location] = status
@@ -168,6 +172,11 @@ final class PermissionCenter: ObservableObject {
     init(defaults: UserDefaults = .standard, localNetworkCheck: LocalNetworkCheck? = nil) {
         self.defaults = defaults
         startLocalNetworkCheck = localNetworkCheck ?? Self.probeLocalNetwork
+        if let data = defaults.data(forKey: Self.diskReportKey),
+           let report = try? JSONDecoder().decode(DiskAccessReport.self, from: data) {
+            diskAccessReport = report
+            statuses[.fullDiskAccess] = Self.diskStatus(report)
+        }
         refreshAll()
         activationObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.didBecomeActiveNotification,
@@ -188,6 +197,12 @@ final class PermissionCenter: ObservableObject {
 
     func refreshAll() {
         for kind in PermissionKind.allCases where status(for: kind) != .requesting {
+            if [.contacts, .calendars, .reminders].contains(kind) { continue }
+            if kind == .fullDiskAccess {
+                // Opening protected stores can itself trigger a macOS privacy prompt.
+                if statuses[kind] == nil { statuses[kind] = .unavailable("Not checked") }
+                continue
+            }
             if kind == .localNetwork {
                 refreshLocalNetwork()
                 continue
@@ -202,30 +217,104 @@ final class PermissionCenter: ObservableObject {
                 statuses[kind] = Self.currentStatus(for: kind)
             }
         }
+        refreshDataAuthorization()
+    }
+
+    private func refreshDataAuthorization() {
+        guard !checkingDataAuthorization else { return }
+        checkingDataAuthorization = true
+        let bridge = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/footbridge-native-bridge")
+        Task {
+            let data = await Task.detached(priority: .utility) {
+                Self.bridgeCall("permissions.data_authorization", bridge: bridge)
+            }.value
+            checkingDataAuthorization = false
+            guard let data, let values = try? JSONDecoder().decode([String: String].self, from: data) else { return }
+            for kind in [PermissionKind.contacts, .calendars, .reminders] where statuses[kind] != .requesting {
+                if let value = values[kind.rawValue] { statuses[kind] = Self.dataStatus(value) }
+            }
+        }
+    }
+
+    private static func dataStatus(_ value: String) -> PermissionStatus {
+        switch value {
+        case "authorized": .granted
+        case "not_determined": .notRequested
+        case "denied": .denied
+        case "restricted": .restricted
+        case "write_only", "limited": .limited("Limited access")
+        default: .unavailable("Unknown state")
+        }
+    }
+
+    func checkFullDiskAccess() {
+        guard statuses[.fullDiskAccess] != .checking else { return }
+        statuses[.fullDiskAccess] = .checking
+        let bridge = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/footbridge-native-bridge")
+        Task {
+            guard let report = await Task.detached(priority: .utility, operation: {
+                guard let data = Self.bridgeCall("permissions.disk_access_report", bridge: bridge) else { return nil as DiskAccessReport? }
+                return try? JSONDecoder().decode(DiskAccessReport.self, from: data)
+            }).value else {
+                statuses[.fullDiskAccess] = .unavailable("Could not check the native bridge")
+                return
+            }
+            diskAccessReport = report
+            statuses[.fullDiskAccess] = Self.diskStatus(report)
+            if let data = try? JSONEncoder().encode(report) {
+                defaults.set(data, forKey: Self.diskReportKey)
+            }
+        }
+    }
+
+    nonisolated private static func bridgeCall(_ op: String, params: [String: String] = [:], bridge: URL) -> Data? {
+        let process = Process()
+        let input = Pipe(), output = Pipe()
+        process.executableURL = bridge
+        process.standardInput = input
+        process.standardOutput = output
+        process.standardError = FileHandle.nullDevice
+        do {
+            try process.run()
+            let request = try JSONSerialization.data(withJSONObject: ["op": op, "params": params])
+            try input.fileHandleForWriting.write(contentsOf: request)
+            try input.fileHandleForWriting.close()
+            let data = output.fileHandleForReading.readDataToEndOfFile()
+            process.waitUntilExit()
+            guard let response = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  response["ok"] as? Bool == true, let result = response["result"] else { return nil }
+            return try JSONSerialization.data(withJSONObject: result)
+        } catch {
+            return nil
+        }
+    }
+
+    private static func diskStatus(_ report: DiskAccessReport) -> PermissionStatus {
+        switch report.status {
+        case "authorized": .granted
+        case "partial": .limited("Partial data access")
+        case "denied": .limited("Protected data inaccessible")
+        default: .unavailable("Mail and Messages data unavailable")
+        }
     }
 
     func request(_ kind: PermissionKind) {
         guard status(for: kind) != .requesting else { return }
         switch kind {
-        case .contacts:
+        case .contacts, .calendars, .reminders:
             statuses[kind] = .requesting
-            CNContactStore().requestAccess(for: .contacts) { _, _ in
-                DispatchQueue.main.async { [weak self] in
-                    self?.statuses[kind] = Self.currentStatus(for: kind)
-                    self?.onContactsChanged?()
+            let bridge = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/footbridge-native-bridge")
+            Task {
+                let data = await Task.detached(priority: .userInitiated) {
+                    Self.bridgeCall("permissions.request", params: ["kind": kind.rawValue], bridge: bridge)
+                }.value
+                if let data, let result = try? JSONDecoder().decode([String: String].self, from: data),
+                   let value = result["status"] {
+                    statuses[kind] = Self.dataStatus(value)
+                    if kind == .contacts { onContactsChanged?() }
+                } else {
+                    statuses[kind] = .unavailable("Could not request access from the native bridge")
                 }
-            }
-        case .calendars, .reminders:
-            statuses[kind] = .requesting
-            let completion: @Sendable (Bool, (any Error)?) -> Void = { _, _ in
-                Task { @MainActor [weak self] in
-                    self?.statuses[kind] = Self.currentStatus(for: kind)
-                }
-            }
-            if kind == .calendars {
-                eventStore.requestFullAccessToEvents(completion: completion)
-            } else {
-                eventStore.requestFullAccessToReminders(completion: completion)
             }
         case .mailAutomation, .notesAutomation, .messagesAutomation,
              .calendarAutomation, .remindersAutomation, .shortcutsAutomation:
@@ -233,7 +322,6 @@ final class PermissionCenter: ObservableObject {
             statuses[kind] = .requesting
             requestAutomation(kind, bundleIdentifier: bundleIdentifier)
         case .fullDiskAccess:
-            statuses[kind] = Self.currentStatus(for: kind)
             openSystemSettings(for: kind)
         case .location:
             statuses[kind] = .requesting
@@ -244,19 +332,17 @@ final class PermissionCenter: ObservableObject {
         }
     }
 
-    /// macOS has no API that reports Local Network access, and checking before the person has answered shows the prompt.
-    /// So a check runs on its own only after an earlier check recorded an answer.
+    /// Checking Local Network can show a prompt, even after an earlier answer.
+    /// Restore the last result and probe only when the user asks.
     private func refreshLocalNetwork() {
-        guard defaults.bool(forKey: Self.localNetworkAnsweredKey) else {
-            if statuses[.localNetwork] == nil {
-                statuses[.localNetwork] = .notRequested
-            }
-            return
+        guard statuses[.localNetwork] == nil else { return }
+        switch defaults.string(forKey: Self.localNetworkResultKey) {
+        case "granted": statuses[.localNetwork] = .granted
+        case "denied": statuses[.localNetwork] = .denied
+        default:
+            statuses[.localNetwork] = defaults.bool(forKey: Self.localNetworkAnsweredKey)
+                ? .limited("Check access") : .notRequested
         }
-        if statuses[.localNetwork] == nil {
-            statuses[.localNetwork] = .checking
-        }
-        checkLocalNetwork()
     }
 
     private func checkLocalNetwork() {
@@ -268,6 +354,7 @@ final class PermissionCenter: ObservableObject {
                 self.statuses[.localNetwork] = result
                 if result == .granted || result == .denied {
                     self.defaults.set(true, forKey: Self.localNetworkAnsweredKey)
+                    self.defaults.set(result == .granted ? "granted" : "denied", forKey: Self.localNetworkResultKey)
                 }
             }
         }
@@ -407,31 +494,13 @@ final class PermissionCenter: ObservableObject {
             @unknown default: return .unavailable("Unknown state")
             }
         case .fullDiskAccess:
-            return fullDiskAccessStatus()
+            return .unavailable("Not checked")
         case .mailAutomation, .notesAutomation, .messagesAutomation,
              .calendarAutomation, .remindersAutomation, .shortcutsAutomation, .localNetwork, .location:
             return .notRequested
         }
     }
 
-    /// Opens a protected database without reading it. EPERM means macOS withheld Full Disk Access.
-    private static func fullDiskAccessStatus() -> PermissionStatus {
-        let path = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Messages/chat.db").path
-        let descriptor = open(path, O_RDONLY)
-        if descriptor >= 0 {
-            close(descriptor)
-            return .granted
-        }
-        switch errno {
-        case EPERM, EACCES:
-            return .notGrantedInSettings
-        case ENOENT:
-            return .unavailable("Messages database not found")
-        default:
-            return .unavailable("Check failed")
-        }
-    }
 }
 
 /// Tracks Footbridge's Location Services authorization and asks for it.

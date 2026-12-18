@@ -1,4 +1,6 @@
 import AppKit
+import CoreGraphics
+import FootbridgeNative
 import SwiftUI
 
 enum SettingsSection: String, CaseIterable, Identifiable {
@@ -206,7 +208,7 @@ extension EngineState {
 
 private struct PermissionsSettings: View {
     @ObservedObject var permissions: PermissionCenter
-    @AppStorage(SettingsWindowController.showAtLaunchKey) private var showSetupAtLaunch = true
+    @AppStorage(SettingsWindowController.showAtLaunchKey) private var showSetupAtLaunch = false
 
     var body: some View {
         Form {
@@ -218,7 +220,7 @@ private struct PermissionsSettings: View {
             } header: {
                 Text("macOS permissions")
             } footer: {
-                Text("Each permission only lets Footbridge reach that data. Clients still need the integration switched on and an explicit per-client grant. Footbridge never writes to Apple app databases.")
+                Text("Clients still need an explicit grant for each integration. Full Disk Access is checked on request against Mail and Messages data.")
             }
 
             Section("Shortcuts") {
@@ -237,22 +239,30 @@ private struct PermissionsSettings: View {
 }
 
 private struct ComputerPermissionsSection: View {
-    @State private var status = "Not checked"
+    @State private var appScreen = false
+    @State private var helperStatus = "Not checked"
 
     var body: some View {
         Section {
-            Text(status).foregroundStyle(.secondary)
+            Text("Meu Mac MCP screen recording: \(appScreen ? "Allowed" : "Not granted")")
+            Text("Computer Use helper: \(helperStatus)").foregroundStyle(.secondary)
+            Text("System audio: not checked. Computer Use does not capture system audio.")
+                .foregroundStyle(.secondary)
             HStack {
                 Button("Check again") { check() }
+                Button("Request helper screen access") { check(requestScreen: true) }
                 Button("Accessibility settings") { open("Privacy_Accessibility") }
                 Button("Screen Recording settings") { open("Privacy_ScreenCapture") }
             }
         } header: {
             Text("Computer Use")
         } footer: {
-            Text("macOS may attribute access to Codex or its helper. Target app access is checked when a computer tool runs. If no plus button appears, trigger the tool and follow the macOS prompt.")
+            Text("macOS can grant screen access separately to Meu Mac MCP and its Computer Use helper. Computer tools use the helper. After changing access, quit and reopen the affected app if macOS asks.")
         }
         .onAppear { check() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            check()
+        }
     }
 
     private func open(_ anchor: String) {
@@ -261,9 +271,10 @@ private struct ComputerPermissionsSection: View {
         }
     }
 
-    private func check() {
+    private func check(requestScreen: Bool = false) {
+        appScreen = CGPreflightScreenCaptureAccess()
         guard let root = Bundle.main.object(forInfoDictionaryKey: "MeuMacProjectRoot") as? String else {
-            status = "Local project configuration is missing."
+            helperStatus = "Local project configuration is missing."
             return
         }
         let project = URL(fileURLWithPath: root)
@@ -274,7 +285,10 @@ private struct ComputerPermissionsSection: View {
         let process = Process()
         let output = Pipe()
         process.executableURL = helper
-        process.arguments = [module.appendingPathComponent("main.py").path, "--permission-status"]
+        process.arguments = [
+            module.appendingPathComponent("main.py").path,
+            requestScreen ? "--request-screen-permission" : "--permission-status"
+        ]
         process.environment = ProcessInfo.processInfo.environment.merging([
             "PYTHONHOME": python.resolvingSymlinksInPath().deletingLastPathComponent().deletingLastPathComponent().path,
             "PYTHONPATH": module.path + ":" + (Bundle.main.object(forInfoDictionaryKey: "MeuMacPythonPackages") as? String ?? "")
@@ -285,13 +299,13 @@ private struct ComputerPermissionsSection: View {
             let values = (try? JSONSerialization.jsonObject(with: data)) as? [String: Bool]
             DispatchQueue.main.async {
                 guard let values, let ax = values["accessibility"], let screen = values["screen"] else {
-                    status = "Could not check the Computer Use helper."
+                    helperStatus = "Could not check the helper."
                     return
                 }
-                status = "Accessibility: \(ax ? "Allowed" : "Not granted") · Screen Recording: \(screen ? "Allowed" : "Not granted")"
+                helperStatus = "Accessibility: \(ax ? "Allowed" : "Not granted") · Screen recording: \(screen ? "Allowed" : "Not granted")"
             }
         }
-        do { try process.run() } catch { status = "Computer Use helper unavailable: \(error.localizedDescription)" }
+        do { try process.run() } catch { helperStatus = "Unavailable: \(error.localizedDescription)" }
     }
 }
 
@@ -321,9 +335,14 @@ private struct PermissionRow: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                if kind == .fullDiskAccess, let report = permissions.diskAccessReport {
+                    Text(diskDetail(report))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
             Spacer(minLength: 12)
-            Text(status.label)
+            Text(kind == .fullDiskAccess && status.isGranted ? "Access verified" : status.label)
                 .font(.callout.weight(.medium))
                 .foregroundStyle(tint(for: status))
             action(for: status)
@@ -334,9 +353,26 @@ private struct PermissionRow: View {
         .accessibilityLabel("\(kind.title): \(status.label)")
     }
 
+    private func diskDetail(_ report: DiskAccessReport) -> String {
+        var parts: [String] = []
+        if !report.readable.isEmpty { parts.append("Readable: " + report.readable.joined(separator: ", ")) }
+        if !report.denied.isEmpty { parts.append("Denied: " + report.denied.joined(separator: ", ")) }
+        if !report.unavailable.isEmpty { parts.append("Unavailable: " + report.unavailable.joined(separator: ", ")) }
+        return "Last check · " + parts.joined(separator: " · ")
+    }
+
     @ViewBuilder
     private func action(for status: PermissionStatus) -> some View {
-        if status == .requesting || status == .checking {
+        if kind == .fullDiskAccess {
+            HStack {
+                Button("Check access") { permissions.checkFullDiskAccess() }
+                    .disabled(status == .checking)
+                Button("Settings") { permissions.openSystemSettings(for: kind) }
+            }
+        } else if kind == .localNetwork {
+            Button("Check access") { permissions.request(.localNetwork) }
+                .disabled(status == .requesting || status == .checking)
+        } else if status == .requesting || status == .checking {
             ProgressView()
                 .controlSize(.small)
         } else if status.isGranted {
@@ -345,10 +381,6 @@ private struct PermissionRow: View {
                 .accessibilityHidden(true)
         } else if permissions.canRequestInApp(kind) {
             Button("Request") {
-                permissions.request(kind)
-            }
-        } else if kind == .fullDiskAccess {
-            Button("Open System Settings") {
                 permissions.request(kind)
             }
         } else {

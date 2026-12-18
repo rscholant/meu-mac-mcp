@@ -47,9 +47,9 @@ Este checkout contém o código-fonte e o `uv.lock`. O app nativo e o ambiente P
    sh Scripts/build-computer-app.sh --install
    ```
 
-   No macOS 27.3, abra Privacidade e Segurança → System & App Protection Override. Adicione `~/Applications/Meu Mac MCP Computer.app` e escolha os apps que ele pode controlar. Para começar, selecione Finder e Perguntar Primeiro. Autorize Gravação de Tela se o macOS solicitar.
+   Em Settings → Permissions → Computer Use, use **Request helper screen access** para solicitar gravação de tela ao auxiliar. O macOS pode pedir que você encerre e reabra o app. No macOS 27.3, abra também Privacidade e Segurança → System & App Protection Override. Adicione `~/Applications/Meu Mac MCP Computer.app` e escolha os apps que ele pode controlar. Para começar, selecione Finder e Perguntar Primeiro.
 
-   Recompile o auxiliar se atualizar o Python do ambiente `uv`. A assinatura local pode mudar e o macOS pode pedir autorização novamente.
+   O build de desenvolvimento instala o auxiliar com a mesma identidade de assinatura do app. Recompile se atualizar o Python do ambiente `uv`. Trocar a identidade pode exigir nova autorização. Computer Use não captura áudio do sistema.
 
 5. Em Settings → Clients → Codex, escolha **Configure local gateway**. O app preserva as outras entradas e cria um backup da configuração. Reinicie o Codex para carregar o servidor.
 

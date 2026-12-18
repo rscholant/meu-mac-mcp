@@ -28,7 +28,7 @@ final class PermissionCenterTests: XCTestCase {
     }
 
     @MainActor
-    func testAnsweredRequestIsCheckedQuietlyAfterRelaunch() async {
+    func testAnsweredRequestIsRestoredWithoutPromptingAfterRelaunch() async {
         let first = FakeCheck()
         let center = PermissionCenter(defaults: defaults, localNetworkCheck: first.start)
         XCTAssertEqual(center.status(for: .localNetwork), .notRequested)
@@ -41,14 +41,16 @@ final class PermissionCenterTests: XCTestCase {
 
         let relaunch = FakeCheck()
         let relaunched = PermissionCenter(defaults: defaults, localNetworkCheck: relaunch.start)
-        XCTAssertEqual(relaunched.status(for: .localNetwork), .checking)
+        XCTAssertEqual(relaunched.status(for: .localNetwork), .granted)
+        XCTAssertTrue(relaunch.completions.isEmpty)
+        relaunched.request(.localNetwork)
         XCTAssertEqual(relaunch.completions.count, 1)
         await finish(relaunch, with: .denied)
         XCTAssertEqual(relaunched.status(for: .localNetwork), .denied)
 
         relaunched.refreshAll()
         XCTAssertEqual(relaunched.status(for: .localNetwork), .denied)
-        XCTAssertEqual(relaunch.completions.count, 1)
+        XCTAssertTrue(relaunch.completions.isEmpty)
     }
 
     @MainActor

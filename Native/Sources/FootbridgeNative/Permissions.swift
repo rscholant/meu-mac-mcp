@@ -1,6 +1,7 @@
 import AppKit
 import Contacts
 import CoreServices
+import Darwin
 import EventKit
 import Foundation
 
@@ -31,20 +32,17 @@ public enum PermissionsOps {
         }
     }
 
-    static func fullDiskAccess() -> String {
-        let home = FileManager.default.homeDirectoryForCurrentUser
-        let probes = ["Library/Messages/chat.db", "Library/Mail", "Library/Safari/Bookmarks.plist"]
-        var sawProtected = false
-        for probe in probes {
-            let path = home.appendingPathComponent(probe).path
-            guard FileManager.default.fileExists(atPath: (path as NSString).deletingLastPathComponent) else { continue }
-            sawProtected = true
-            if FileManager.default.isReadableFile(atPath: path) {
-                if probe.hasSuffix("Mail") { if (try? FileManager.default.contentsOfDirectory(atPath: path)) != nil { return "authorized" } }
-                else if let h = FileHandle(forReadingAtPath: path) { try? h.close(); return "authorized" }
-            }
-        }
-        return sawProtected ? "denied" : "unknown"
+    static func fullDiskAccess() -> String { DiskAccessReport.check().status }
+
+    public static func diskAccessReport(_ p: Params) throws -> Any? {
+        let report = DiskAccessReport.check()
+        return ["readable": report.readable, "denied": report.denied,
+                "unavailable": report.unavailable] as JSONObject
+    }
+
+    public static func dataAuthorization(_ p: Params) throws -> Any? {
+        ["contacts": ContactsOps.status(), "calendars": EK.statusString(.event),
+         "reminders": EK.statusString(.reminder)] as JSONObject
     }
 
     public static func status(_ p: Params) throws -> Any? {
@@ -85,6 +83,60 @@ public enum PermissionsOps {
             }
             return ["status": state] as JSONObject
         }
+    }
+}
+
+/// Checks only the protected stores used by Mail and Messages. macOS does not
+/// expose a general Full Disk Access authorization API.
+public struct DiskAccessReport: Codable, Equatable, Sendable {
+    public var readable: [String] = []
+    public var denied: [String] = []
+    public var unavailable: [String] = []
+
+    public var status: String {
+        if !readable.isEmpty { return denied.isEmpty ? "authorized" : "partial" }
+        return denied.isEmpty ? "unknown" : "denied"
+    }
+
+    public static func check(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> Self {
+        var report = Self()
+        func probe(_ name: String, _ path: String) {
+            let fd = open(path, O_RDONLY | O_NOFOLLOW)
+            guard fd >= 0 else {
+                if errno == EACCES || errno == EPERM { report.denied.append(name) }
+                else { report.unavailable.append(name) }
+                return
+            }
+            defer { close(fd) }
+            var byte: UInt8 = 0
+            let count = read(fd, &byte, 1)
+            if count == 1 { report.readable.append(name) }
+            else if count < 0 && (errno == EACCES || errno == EPERM) { report.denied.append(name) }
+            else { report.unavailable.append(name) }
+        }
+
+        probe("Messages", home.appendingPathComponent("Library/Messages/chat.db").path)
+        let mail = home.appendingPathComponent("Library/Mail")
+        do {
+            let versions = try FileManager.default.contentsOfDirectory(atPath: mail.path)
+                .compactMap { name -> Int? in
+                    guard name.first == "V" else { return nil }
+                    return Int(name.dropFirst())
+                }.sorted(by: >)
+            if let version = versions.first {
+                probe("Mail", mail.appendingPathComponent("V\(version)/MailData/Envelope Index").path)
+            } else {
+                report.unavailable.append("Mail")
+            }
+        } catch {
+            let error = error as NSError
+            let underlying = error.userInfo[NSUnderlyingErrorKey] as? NSError
+            if [NSFileReadNoPermissionError].contains(error.code) ||
+                [Int(EACCES), Int(EPERM)].contains(underlying?.code ?? error.code) {
+                report.denied.append("Mail")
+            } else { report.unavailable.append("Mail") }
+        }
+        return report
     }
 }
 

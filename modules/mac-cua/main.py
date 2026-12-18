@@ -4,8 +4,15 @@ import logging
 import sys
 
 
+def claim_prompt(key: str) -> bool:
+    """Remember prompt attempts across gateway restarts, never permission grants."""
+    from Foundation import NSUserDefaults
 
-_permissions_prompted = False
+    defaults = NSUserDefaults.alloc().initWithSuiteName_("dev.meumacmcp.computer")
+    if defaults.boolForKey_(key):
+        return False
+    defaults.setBool_forKey_(True, key)
+    return True
 
 
 def check_permissions_with_retry_guidance(tool: str, arguments: dict) -> str | None:
@@ -15,7 +22,6 @@ def check_permissions_with_retry_guidance(tool: str, arguments: dict) -> str | N
     On subsequent calls, just checks without prompting.
     Returns a retry message if not yet granted, None if OK.
     """
-    global _permissions_prompted
     from app._lib.accessibility import can_read_app, check_accessibility_permission
     from app._lib import apps, screenshot
     from app._lib.screenshot import check_screen_recording_permission, prompt_screen_recording_permission
@@ -32,15 +38,13 @@ def check_permissions_with_retry_guidance(tool: str, arguments: dict) -> str | N
     if info is None:
         return "Cannot determine the target app. Provide app or a current window_id."
     ax_ok = check_accessibility_permission(bundle_id=info.bundle_id)
-    if not ax_ok:
+    if not ax_ok and claim_prompt("accessibility." + (info.bundle_id or info.name)):
         ax_ok = check_accessibility_permission(prompt=True, bundle_id=info.bundle_id)
-    if not ax_ok and info.pid is not None:
-        ax_ok = can_read_app(info.pid)
-    if not _permissions_prompted:
-        _permissions_prompted = True
+        if not ax_ok and info.pid is not None:
+            ax_ok = can_read_app(info.pid)
+    screen_ok = check_screen_recording_permission()
+    if not screen_ok and claim_prompt("screenRecording"):
         screen_ok = prompt_screen_recording_permission()
-    else:
-        screen_ok = check_screen_recording_permission()
 
     missing = []
     if not ax_ok:
@@ -70,9 +74,14 @@ async def main():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--permission-status"]:
+    if sys.argv[1:] in (["--permission-status"], ["--request-screen-permission"]):
         from app._lib.accessibility import check_accessibility_permission
         from app._lib.screenshot import check_screen_recording_permission
+
+        if sys.argv[1:] == ["--request-screen-permission"]:
+            from app._lib.screenshot import prompt_screen_recording_permission
+
+            prompt_screen_recording_permission()
 
         print(json.dumps({
             "accessibility": bool(check_accessibility_permission()),

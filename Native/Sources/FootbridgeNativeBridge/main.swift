@@ -71,6 +71,8 @@ let syncOps: [String: SyncOp] = [
     "messages.send": MessagesOps.send,
     "messages.since": MessagesOps.since,
     "permissions.status": PermissionsOps.status,
+    "permissions.disk_access_report": PermissionsOps.diskAccessReport,
+    "permissions.data_authorization": PermissionsOps.dataAuthorization,
     "files.describe": FilesOps.describe,
     "weather.current": WeatherOps.current,
     "weather.forecast": WeatherOps.forecast,

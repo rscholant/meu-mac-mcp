@@ -10,6 +10,8 @@ struct ClientsSettings: View {
     var body: some View {
         NavigationStack(path: $path) {
             Form {
+                CodexConnectionSection()
+
                 Section {
                     if model.clients.isEmpty {
                         VStack(alignment: .leading, spacing: 6) {
@@ -77,6 +79,54 @@ struct ClientsSettings: View {
         model.clients.sorted { lhs, rhs in
             if lhs.active != rhs.active { return lhs.active }
             return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
+        }
+    }
+}
+
+private struct CodexConnectionSection: View {
+    @State private var result: String?
+
+    var body: some View {
+        Section {
+            Button("Configure local gateway") { configure() }
+            if let result {
+                Text(result)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+            }
+        } header: {
+            Text("Codex")
+        } footer: {
+            Text("Adds Meu Mac MCP to Codex and backs up the existing configuration. Restart Codex to load it.")
+        }
+    }
+
+    private func configure() {
+        guard let root = Bundle.main.object(forInfoDictionaryKey: "MeuMacProjectRoot") as? String,
+              let script = Bundle.main.url(forResource: "install_codex", withExtension: "py") else {
+            result = "Local project configuration is missing. Rebuild the app."
+            return
+        }
+        let process = Process()
+        let output = Pipe()
+        let project = URL(fileURLWithPath: root)
+        let python = project.appendingPathComponent("modules/mac-cua/.venv/bin/python")
+        process.executableURL = python
+        process.arguments = [script.path, "--python", python.path,
+                             "--gateway", project.appendingPathComponent("gateway.py").path]
+        process.standardOutput = output
+        process.standardError = output
+        process.terminationHandler = { _ in
+            let data = output.fileHandleForReading.readDataToEndOfFile()
+            let message = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+            DispatchQueue.main.async { result = message }
+        }
+        do {
+            try process.run()
+            result = "Configuring…"
+        } catch {
+            result = error.localizedDescription
         }
     }
 }

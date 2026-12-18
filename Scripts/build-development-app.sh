@@ -38,6 +38,8 @@ cp "$NATIVE/.build/debug/footbridge-native-bridge" "$APP/Contents/Helpers/footbr
 (cd "$ROOT" && go build -trimpath -tags "$ENGINE_TAGS" -ldflags "-X main.version=$VERSION-dev" \
     -o "$APP/Contents/Helpers/footbridge-engine" ./engine/cmd/footbridge-engine)
 cp "$NATIVE/AppInfo.plist" "$APP/Contents/Info.plist"
+/usr/bin/plutil -insert MeuMacProjectRoot -string "$ROOT" "$APP/Contents/Info.plist"
+cp "$ROOT/install_codex.py" "$APP/Contents/Resources/install_codex.py"
 cp "$ROOT/LICENSE" "$ROOT/NOTICE" "$NATIVE/Resources/AppIcon.icns" "$APP/Contents/Resources/"
 sh "$ROOT/Scripts/embed-sparkle.sh" "$NATIVE/.build/debug" "$APP" "$IDENTITY" --timestamp=none
 

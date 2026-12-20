@@ -147,6 +147,21 @@ enum PermissionStatus: Equatable {
     }
 
     var isGranted: Bool { self == .granted }
+    var needsPermission: Bool {
+        switch self {
+        case .notRequested, .denied, .restricted, .limited, .notGrantedInSettings: true
+        default: false
+        }
+    }
+    var isUnverified: Bool {
+        switch self {
+        case .appNotRunning, .lastChecked, .settingsConfirmed, .unavailable: true
+        default: false
+        }
+    }
+    var previouslyAllowed: Bool {
+        self == .lastChecked("Allowed") || self == .settingsConfirmed(true)
+    }
     var isRecordedAutomation: Bool {
         switch self {
         case .lastChecked, .settingsConfirmed: true

@@ -2,6 +2,17 @@ import XCTest
 @testable import FootbridgeApp
 
 final class PermissionCenterTests: XCTestCase {
+    func testClosedAutomationDoesNotRequestPermission() {
+        for status in [PermissionStatus.appNotRunning, .lastChecked("Allowed"), .settingsConfirmed(true)] {
+            XCTAssertFalse(status.needsPermission)
+            XCTAssertTrue(status.isUnverified)
+        }
+        XCTAssertTrue(PermissionStatus.lastChecked("Allowed").previouslyAllowed)
+        XCTAssertTrue(PermissionStatus.settingsConfirmed(true).previouslyAllowed)
+        XCTAssertTrue(PermissionStatus.denied.needsPermission)
+        XCTAssertTrue(PermissionStatus.notRequested.needsPermission)
+    }
+
     private let suite = "FootbridgePermissionTests.\(UUID().uuidString)"
     private var defaults: UserDefaults { UserDefaults(suiteName: suite)! }
 

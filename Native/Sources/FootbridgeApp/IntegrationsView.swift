@@ -31,7 +31,12 @@ private struct IntegrationRow: View {
 
     var body: some View {
         let enabled = model.isIntegrationEnabled(integration)
-        let missing = integration.permissions.filter { !permissions.status(for: $0).isGranted }
+        let missing = integration.permissions.filter { permissions.status(for: $0).needsPermission }
+        let previous = integration.permissions.filter { permissions.status(for: $0).previouslyAllowed }
+        let unverified = integration.permissions.filter {
+            let status = permissions.status(for: $0)
+            return status.isUnverified && !status.previouslyAllowed
+        }
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 IntegrationIcon(integration: integration, size: 24)
@@ -78,6 +83,30 @@ private struct IntegrationRow: View {
                     )
                     .font(.callout)
                     .foregroundStyle(Palette.chromeYellow)
+                    Button("Review Permissions") {
+                        model.settingsSelection = .permissions
+                    }
+                    .buttonStyle(.link)
+                }
+                .padding(.leading, 38)
+            }
+            if enabled, !previous.isEmpty {
+                Label(
+                    "Previously allowed: \(ListFormatter.localizedString(byJoining: previous.map(\.title)))",
+                    systemImage: "checkmark.circle"
+                )
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .padding(.leading, 38)
+            }
+            if enabled, !unverified.isEmpty {
+                HStack(spacing: 8) {
+                    Label(
+                        "Not verified: \(ListFormatter.localizedString(byJoining: unverified.map(\.title)))",
+                        systemImage: "info.circle"
+                    )
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
                     Button("Review Permissions") {
                         model.settingsSelection = .permissions
                     }

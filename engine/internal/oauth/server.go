@@ -42,7 +42,6 @@ const (
 	codeTombstoneTTL    = 10 * time.Minute
 	maxCodeAttempts     = 5
 	refreshTombstoneTTL = 7 * 24 * time.Hour
-	unusedClientTTL     = 24 * time.Hour
 	maxClients          = 100
 	clientEvictionAge   = 10 * time.Minute
 	registrationsPerMin = 20
@@ -252,7 +251,7 @@ func (s *Server) prune() {
 		}
 	}
 	s.mu.Unlock()
-	if err := s.db.prune(now, refreshTombstoneTTL, unusedClientTTL); err != nil {
+	if err := s.db.prune(now, refreshTombstoneTTL); err != nil {
 		s.logf("oauth: prune failed: %v", err)
 	}
 }

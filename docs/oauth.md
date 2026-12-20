@@ -39,7 +39,7 @@ The client must then sign in again and be approved again.
 | Replay protection | Reusing an authorization code or an already-rotated refresh token ends that sign-in |
 | Storage | Footbridge stores only SHA-256 digests of tokens, in its Application Support folder |
 | Waiting requests | At most 10 at a time |
-| Registered clients | At most 100; registrations that never complete a sign-in are removed after 24 hours |
+| Registered clients | At most 100; new registrations can evict older clients without connections when full |
 | Registration rate | At most 20 registrations per minute |
 
 ## Endpoints and addresses

@@ -367,9 +367,8 @@ func (d *db) touchGrant(id string, at time.Time) error {
 	})
 }
 
-// prune removes expired tokens, old refresh-token tombstones, and stale
-// registrations that never completed a connection.
-func (d *db) prune(now time.Time, tombstoneTTL, unusedClientTTL time.Duration) error {
+// prune removes expired tokens and old refresh-token tombstones.
+func (d *db) prune(now time.Time, tombstoneTTL time.Duration) error {
 	return d.bolt.Update(func(tx *bolt.Tx) error {
 		var stale [][]byte
 		access := tx.Bucket(bucketAccess)
@@ -399,21 +398,6 @@ func (d *db) prune(now time.Time, tombstoneTTL, unusedClientTTL time.Duration) e
 		})
 		for _, k := range stale {
 			if err := refresh.Delete(k); err != nil {
-				return err
-			}
-		}
-		stale = stale[:0]
-		used := clientsWithGrants(tx)
-		clients := tx.Bucket(bucketClients)
-		_ = clients.ForEach(func(k, v []byte) error {
-			var record clientRecord
-			if json.Unmarshal(v, &record) != nil || (!used[record.ID] && now.Sub(record.CreatedAt) > unusedClientTTL) {
-				stale = append(stale, append([]byte(nil), k...))
-			}
-			return nil
-		})
-		for _, k := range stale {
-			if err := clients.Delete(k); err != nil {
 				return err
 			}
 		}

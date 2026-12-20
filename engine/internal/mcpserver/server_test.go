@@ -295,7 +295,8 @@ func TestInteractiveResourcesRequireGrantAndPreference(t *testing.T) {
 	}
 	_, listed = rpc(t, h.endpoint, mailKey, "tools/list", map[string]any{})
 	tools = listed["result"].(map[string]any)["tools"].([]any)
-	if _, has := tools[0].(map[string]any)["_meta"]; has {
+	meta, _ = tools[0].(map[string]any)["_meta"].(map[string]any)
+	if _, has := meta["ui"]; has {
 		t.Fatalf("UI meta present with UI off: %v", tools[0])
 	}
 }

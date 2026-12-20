@@ -80,7 +80,7 @@ func (s *Server) HTTPHandler(options HTTPOptions) http.Handler {
 		if !ok {
 			return nil
 		}
-		return s.ForPrincipal(principal)
+		return s.ForPrincipal(principal, options.Via)
 	}, &mcp.StreamableHTTPOptions{
 		Stateless:                    true,
 		JSONResponse:                 true,

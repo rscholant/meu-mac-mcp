@@ -18,6 +18,13 @@ import (
 // Version is reported to MCP clients.
 var Version = "0.2.0"
 
+// ScopeMCP is the OAuth scope required to access this MCP server.
+const ScopeMCP = "mcp"
+
+func oauthMeta() mcp.Meta {
+	return mcp.Meta{"securitySchemes": []map[string]any{{"type": "oauth2", "scopes": []string{ScopeMCP}}}}
+}
+
 const (
 	uiExtension      = "io.modelcontextprotocol/ui"
 	discoverToolName = "footbridge_discover"
@@ -79,7 +86,7 @@ func principalFrom(ctx context.Context) (identity.Principal, string, bool) {
 }
 
 // ForPrincipal returns an MCP server exposing only the principal's tools.
-func (s *Server) ForPrincipal(principal identity.Principal) *mcp.Server {
+func (s *Server) ForPrincipal(principal identity.Principal, via string) *mcp.Server {
 	capabilities := &mcp.ServerCapabilities{
 		Tools: &mcp.ToolCapabilities{},
 	}
@@ -124,16 +131,19 @@ func (s *Server) ForPrincipal(principal identity.Principal) *mcp.Server {
 		s.addLowContextTools(server)
 		return server
 	}
+	// ChatGPT caches the catalog when linking, possibly before any apps are granted.
+	// Discovery and dispatch remain available and enforce the current grants.
+	if via == "remote" {
+		s.addLowContextTools(server)
+	}
 
 	uiResources := map[string]bool{}
 	for _, tool := range s.Executor.Registry.Visible(allowed, client) {
 		definition := mcpTool(tool)
 		if interactive && tool.UIResource != "" {
 			if _, ok := s.UI.Lookup(tool.UIResource); ok {
-				definition.Meta = mcp.Meta{
-					"ui":             map[string]any{"resourceUri": tool.UIResource},
-					"ui/resourceUri": tool.UIResource,
-				}
+				definition.Meta["ui"] = map[string]any{"resourceUri": tool.UIResource}
+				definition.Meta["ui/resourceUri"] = tool.UIResource
 				uiResources[tool.UIResource] = true
 			}
 		}
@@ -202,6 +212,7 @@ func mcpTool(tool *tools.Tool) *mcp.Tool {
 	openWorld := tool.OpenWorld
 	return &mcp.Tool{
 		Name:        tool.Name,
+		Meta:        oauthMeta(),
 		Title:       tool.Title,
 		Description: tool.Description,
 		InputSchema: tool.InputSchema,
@@ -323,6 +334,7 @@ type dispatchInput struct {
 func (s *Server) addLowContextTools(server *mcp.Server) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        discoverToolName,
+		Meta:        oauthMeta(),
 		Title:       "Discover Footbridge tools",
 		Description: "List the Apple-app tools this client may use. Request input schemas for the tools you intend to call, then call them with footbridge_dispatch.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true, OpenWorldHint: boolPtr(false)},
@@ -384,6 +396,7 @@ func (s *Server) addLowContextTools(server *mcp.Server) {
 	})
 	server.AddTool(&mcp.Tool{
 		Name:        dispatchToolName,
+		Meta:        oauthMeta(),
 		Title:       "Run a Footbridge tool",
 		Description: "Run one tool returned by footbridge_discover with its arguments. The same per-client app permissions apply as for direct calls.",
 		InputSchema: dispatchSchema(),

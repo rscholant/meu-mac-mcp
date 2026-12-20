@@ -32,7 +32,7 @@ import (
 const (
 	// ScopeMCP is the single resource scope: access to the MCP endpoint with
 	// the linked client's integration grants.
-	ScopeMCP = "mcp"
+	ScopeMCP = mcpserver.ScopeMCP
 
 	accessTokenTTL      = time.Hour
 	refreshTokenTTL     = 30 * 24 * time.Hour

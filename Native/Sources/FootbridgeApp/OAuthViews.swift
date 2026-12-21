@@ -29,6 +29,11 @@ struct OAuthConsentSheet: View {
                         Text("Approve only if you just started signing in from an AI app or tool. Footbridge never asks for approval on its own.")
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
+                        if request.scopes.contains("offline_access") {
+                            Text("This app can renew its session for 30 days after its last renewal. You can revoke access in Clients.")
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                     .padding(.vertical, 4)
 

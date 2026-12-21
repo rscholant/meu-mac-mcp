@@ -34,7 +34,7 @@ The client must then sign in again and be approved again.
 | Item | Behavior |
 |---|---|
 | Access token | Opaque, valid for 1 hour, bound to the endpoint it was issued for |
-| Refresh token | Issued only when the client registered the `refresh_token` grant and requests `offline_access`; rotated on every use; expires after 30 days without use |
+| Refresh token | Issued after owner approval to clients registered for `refresh_token`, even if they omit `offline_access`; rotated on every use; expires after 30 days without use |
 | Authorization code | Single use, valid for 2 minutes; requires PKCE with `S256` |
 | Replay protection | Reusing an authorization code or an already-rotated refresh token ends that sign-in |
 | Storage | Footbridge stores only SHA-256 digests of tokens, in its Application Support folder |

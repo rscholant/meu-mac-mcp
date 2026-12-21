@@ -213,7 +213,8 @@ func (st *storage) CreateAuthRequest(ctx context.Context, in *oidc.AuthRequest, 
 		return nil, oidc.ErrInvalidClient()
 	}
 	scopes := []string{ScopeMCP}
-	if slices.Contains(in.Scopes, oidc.ScopeOfflineAccess) && (&client{record}).allowsRefresh() {
+	// The owner approves persistent access in the app even if the client omits offline_access.
+	if (&client{record}).allowsRefresh() {
 		scopes = append(scopes, oidc.ScopeOfflineAccess)
 	}
 	id, err := randomToken(16)

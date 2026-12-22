@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="320" viewBox="0 0 960 320" role="img" aria-label="Meu Mac MCP: conecte seu assistente ao Mac">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#102b35"/><stop offset="1" stop-color="#153e45"/>
+    </linearGradient>
+    <linearGradient id="screen" x2="1" y2="1">
+      <stop stop-color="#80f4db"/><stop offset="1" stop-color="#27a99e"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="320" rx="24" fill="url(#bg)"/>
+  <g fill="none" stroke="#78dac9" opacity=".15">
+    <circle cx="800" cy="160" r="132"/><circle cx="800" cy="160" r="101"/>
+    <path d="M620 0v320M680 0v320M740 0v320M800 0v320M860 0v320M920 0v320M600 60h360M600 120h360M600 180h360M600 240h360"/>
+  </g>
+  <g transform="translate(690 75)">
+    <rect width="220" height="145" rx="20" fill="#0c242c" stroke="url(#screen)" stroke-width="7"/>
+    <path d="M96 145v23m-35 0h70" stroke="#66d9c5" stroke-width="8" stroke-linecap="round"/>
+    <path d="M111 42l48 42-24 3-10 23z" fill="#ff946e" stroke="#ffd1ac" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+  <text x="54" y="76" fill="#76e8ce" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="bold" letter-spacing="3">MACOS · MCP</text>
+  <text x="50" y="152" fill="#fff" font-family="Helvetica,Arial,sans-serif" font-size="62" font-weight="bold">Meu Mac MCP</text>
+  <text x="54" y="206" fill="#c9e4e1" font-family="Helvetica,Arial,sans-serif" font-size="24">Seu assistente conectado ao Mac.</text>
+  <text x="54" y="251" fill="#9dc5c1" font-family="Helvetica,Arial,sans-serif" font-size="18">Apps Apple · Computer Use · Permissões sob seu controle</text>
+</svg>

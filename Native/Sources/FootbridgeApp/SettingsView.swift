@@ -275,7 +275,8 @@ private struct ComputerPermissionsSection: View {
     }
 
     private func check(requestScreen: Bool = false) {
-        guard let root = Bundle.main.object(forInfoDictionaryKey: "MeuMacProjectRoot") as? String else {
+        let bundled = Bundle.main.url(forResource: "gateway", withExtension: "py") != nil
+        guard let root = bundled ? Bundle.main.resourcePath : Bundle.main.object(forInfoDictionaryKey: "MeuMacProjectRoot") as? String else {
             helperStatus = "Local project configuration is missing."
             return
         }
@@ -291,7 +292,7 @@ private struct ComputerPermissionsSection: View {
             requestScreen ? "--request-screen-permission" : "--permission-status"
         ]
         process.environment = ProcessInfo.processInfo.environment.merging([
-            "PYTHONHOME": python.resolvingSymlinksInPath().deletingLastPathComponent().deletingLastPathComponent().path,
+            "PYTHONHOME": bundled ? helperBundle.appendingPathComponent("Contents").path : python.resolvingSymlinksInPath().deletingLastPathComponent().deletingLastPathComponent().path,
             "PYTHONPATH": module.path + ":" + (Bundle.main.object(forInfoDictionaryKey: "MeuMacPythonPackages") as? String ?? "")
         ]) { _, new in new }
         process.standardOutput = output

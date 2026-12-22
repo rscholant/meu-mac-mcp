@@ -4,7 +4,7 @@ import Sparkle
 
 @MainActor
 final class ReleaseUpdates: NSObject, ObservableObject, SPUUpdaterDelegate, SPUStandardUserDriverDelegate {
-    static let repository = URL(string: "https://github.com/mrahmadt/footbridge")!
+    static let repository = URL(string: "https://github.com/rscholant/meu-mac-mcp")!
     private static let interval: TimeInterval = 24 * 60 * 60
     private let defaults: UserDefaults
     private let fetch: () async throws -> (Data, URLResponse)
@@ -183,7 +183,7 @@ final class ReleaseUpdates: NSObject, ObservableObject, SPUUpdaterDelegate, SPUS
     }
 
     private nonisolated static func fetchLatest() async throws -> (Data, URLResponse) {
-        let url = URL(string: "https://api.github.com/repos/mrahmadt/footbridge/releases/latest")!
+        let url = URL(string: "https://api.github.com/repos/rscholant/meu-mac-mcp/releases/latest")!
         var request = URLRequest(url: url, timeoutInterval: 20)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         request.setValue("Footbridge", forHTTPHeaderField: "User-Agent")

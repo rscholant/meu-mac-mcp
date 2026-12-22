@@ -103,7 +103,8 @@ private struct CodexConnectionSection: View {
     }
 
     private func configure() {
-        guard let root = Bundle.main.object(forInfoDictionaryKey: "MeuMacProjectRoot") as? String,
+        let bundled = Bundle.main.url(forResource: "gateway", withExtension: "py") != nil
+        guard let root = bundled ? Bundle.main.resourcePath : Bundle.main.object(forInfoDictionaryKey: "MeuMacProjectRoot") as? String,
               let script = Bundle.main.url(forResource: "install_codex", withExtension: "py") else {
             result = "Local project configuration is missing. Rebuild the app."
             return
@@ -111,7 +112,9 @@ private struct CodexConnectionSection: View {
         let process = Process()
         let output = Pipe()
         let project = URL(fileURLWithPath: root)
-        let python = project.appendingPathComponent("modules/mac-cua/.venv/bin/python")
+        let python = bundled
+            ? Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/Meu Mac MCP Computer.app/Contents/MacOS/MeuMacComputer")
+            : project.appendingPathComponent("modules/mac-cua/.venv/bin/python")
         process.executableURL = python
         process.arguments = [script.path, "--python", python.path,
                              "--gateway", project.appendingPathComponent("gateway.py").path]

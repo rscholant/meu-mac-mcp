@@ -23,13 +23,12 @@ from footbridge_oauth import FootbridgeAuth, access_token, endpoint
 
 ROOT = Path(__file__).resolve().parent
 MAC_CUA = ROOT / "modules" / "mac-cua"
-MAC_CUA_PYTHON = MAC_CUA / ".venv" / "bin" / "python"
 MAC_CUA_MAIN = MAC_CUA / "main.py"
-COMPUTER_APP = (
-    Path.home() / "Applications/Meu Mac MCP.app/Contents/Helpers"
-    / "Meu Mac MCP Computer.app/Contents/MacOS/MeuMacComputer"
-)
-FOOTBRIDGE_ENGINE = ROOT / "Native" / ".build" / "Footbridge.app" / "Contents" / "Helpers" / "footbridge-engine"
+HELPERS = ROOT.parent / "Helpers"
+BUNDLED = (ROOT / "gateway.py").is_file() and (HELPERS / "footbridge-engine").is_file()
+COMPUTER_APP = (HELPERS if BUNDLED else Path.home() / "Applications/Meu Mac MCP.app/Contents/Helpers") / "Meu Mac MCP Computer.app/Contents/MacOS/MeuMacComputer"
+MAC_CUA_PYTHON = COMPUTER_APP if BUNDLED else MAC_CUA / ".venv" / "bin" / "python"
+FOOTBRIDGE_ENGINE = HELPERS / "footbridge-engine" if BUNDLED else ROOT / "Native/.build/Footbridge.app/Contents/Helpers/footbridge-engine"
 
 
 def configured_upstreams() -> tuple[list[tuple[str, StdioServerParameters | str]], list[tuple[str, str]]]:

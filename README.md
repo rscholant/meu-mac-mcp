@@ -1,78 +1,70 @@
-# Meu Mac MCP
+<div align="center">
 
-Servidor MCP pessoal e local, com uma única entrada para ferramentas de apps Apple e controle do computador.
+![Meu Mac MCP — seu assistente conectado ao Mac](docs/images/meu-mac-banner.svg)
 
-Plano de desenvolvimento: [PLANO-MEU-MAC-MCP.md](PLANO-MEU-MAC-MCP.md).
+**Conecte seu assistente de IA aos apps do Mac, com você no controle.**
 
-Cobertura das operações: [MATRIZ-CAPACIDADES.md](MATRIZ-CAPACIDADES.md).
+[Baixar versões](https://github.com/rscholant/meu-mac-mcp/releases) · [Como instalar](#instalação) · [Recursos](#recursos) · [Código e licenças](#créditos)
 
-## Como é composto
+</div>
 
-- `gateway.py` conecta ao Footbridge por OAuth local e apresenta os dois backends ao cliente MCP por stdio.
-- O backend Footbridge oferece ferramentas para Calendário, Lembretes, Mail, Mensagens, Notas, Contatos, Atalhos, iCloud Drive, Mapas, Localização e Clima. A revisão usada aqui disponibiliza 75 ferramentas.
-- O backend `mac-cua` oferece 9 ferramentas de Computer Use, com acessibilidade, capturas de tela e eventos direcionados ao processo da janela.
-- Os nomes aparecem com prefixos para indicar o backend: `apps__...` e `computer__...`.
+## O que é?
 
-Isso combina projetos públicos sob Apache-2.0; não usa o servidor, binário ou código proprietário do Macuse. Os arquivos `LICENSE` e `NOTICE` do Footbridge foram mantidos. Os avisos e licença de `modules/mac-cua` também foram mantidos.
+Meu Mac MCP é um app de barra de menus para macOS. Ele conecta clientes MCP aos apps Apple e ao Computer Use em uma única aplicação. Você escolhe quais integrações cada cliente pode acessar e pode revogar a conexão a qualquer momento.
 
-## Preparar no Mac
+## Recursos
 
-Este checkout contém o código-fonte e o `uv.lock`. O app nativo e o ambiente Python são gerados localmente pelos comandos abaixo. Execute os comandos a partir da raiz do projeto.
+| Área | O que permite |
+|---|---|
+| Calendário e Lembretes | Consultar agenda, encontrar horários e gerenciar eventos e lembretes |
+| Mail e Mensagens | Buscar conversas e emails, preparar respostas e enviar quando autorizado |
+| Notas e Contatos | Buscar e gerenciar conteúdo conforme o acesso concedido |
+| iCloud Drive | Acessar as pastas escolhidas por você |
+| Computer Use | Interagir com janelas e a interface do Mac com permissões do sistema |
+| Mapas, Clima, Localização e Atalhos | Consultar informações e executar atalhos autorizados |
 
-1. Prepare o ambiente Python:
+As integrações começam desligadas para novos clientes. Algumas ações exigem acesso completo e permissões adicionais do macOS.
 
-   ```sh
-   (cd modules/mac-cua && uv sync --locked)
-   ```
+## Instalação
 
-2. Compile e instale o app na barra de menus:
+Requer macOS 14 ou posterior.
 
-   ```sh
-   sh Scripts/build-development-app.sh --install
-   ```
+1. Abra [Releases](https://github.com/rscholant/meu-mac-mcp/releases) e escolha a versão mais recente.
+2. Baixe o `.dmg` para seu Mac: `arm64` para Apple Silicon ou `x86_64` para Intel.
+3. Abra o disco e arraste **Meu Mac MCP** para **Applications**.
+4. Abra o app pela pasta Applications. Ele aparece na barra de menus.
 
-   A instalação usa `~/Applications/Meu Mac MCP.app`. O script encerra a cópia anterior do projeto e guarda uma cópia da instalação anterior em `~/Library/Application Support/Meu Mac MCP/Backups` quando ela existe. Abra o app instalado.
+> Os pacotes automáticos são prévias com assinatura ad hoc e sem notarização Apple. O macOS pode exibir um aviso do Gatekeeper. Confira a origem e o arquivo `.sha256` antes de abrir. A disponibilidade dos downloads depende da visibilidade do repositório.
 
-3. Execute o login OAuth. Confira o código exibido no navegador e aprove as integrações desejadas na janela do app.
+## Primeira conexão
 
-   ```sh
-   modules/mac-cua/.venv/bin/python footbridge_oauth.py
-   ```
+1. Abra **Settings → Permissions** e conceda os acessos do macOS necessários. Para Computer Use, siga também as instruções de Acessibilidade e Gravação de Tela.
+2. Para **Codex**, abra **Clients → Configure local gateway** e reinicie o Codex.
+3. Para **ChatGPT online**, configure o acesso remoto em **Server**, habilite o endereço HTTPS via Tailscale Funnel e use o endpoint `/mcp` no conector. Aprove o código correspondente no app e escolha as integrações.
+4. Em **Clients**, revise os acessos de cada cliente e revogue conexões quando necessário.
 
-   Os tokens ficam no Keychain do macOS. O gateway renova o token automaticamente e migra o arquivo privado antigo após confirmar a gravação. Repita o login se revogar a conexão ou mudar o endpoint.
+O endereço público expõe o servidor à internet. Mantenha OAuth habilitado e conceda somente os acessos necessários. Veja [acesso remoto](docs/remote-access.md) e [OAuth](docs/oauth.md).
 
-4. Em Settings → Permissions → Computer Use, use **Request screen access** para solicitar gravação de tela. O auxiliar já vem dentro de Meu Mac MCP.app. O macOS pode listar o auxiliar separadamente e pedir que você encerre e reabra o app.
+## Desenvolvimento
 
-   No macOS 27.3, abra também Privacidade e Segurança → System & App Protection Override. Use **Show built-in helper** para localizar o auxiliar e escolha os apps que ele pode controlar. Para começar, selecione Finder e Perguntar Primeiro.
-
-   O build assina o auxiliar com a mesma identidade do app. Recompile se atualizar o Python do ambiente `uv`. Trocar a identidade pode exigir nova autorização. Computer Use não captura áudio do sistema.
-
-5. Em Settings → Clients → Codex, escolha **Configure local gateway**. O app preserva as outras entradas e cria um backup da configuração. Reinicie o Codex para carregar o servidor.
-
-Para verificar as leituras disponíveis sem imprimir dados pessoais:
+Para compilar localmente, instale Xcode Command Line Tools, Go conforme `go.mod` e [uv](https://docs.astral.sh/uv/). Na raiz:
 
 ```sh
-modules/mac-cua/.venv/bin/python Scripts/check-capabilities.py
+(cd modules/mac-cua && uv sync --locked)
+sh Scripts/build-development-app.sh --install
+open "$HOME/Applications/Meu Mac MCP.app"
 ```
 
-O comando retorna código 2 quando alguma leitura está indisponível. Habilite apenas as integrações desejadas no cliente OAuth e conceda os acessos solicitados pelo macOS. Reinicie o Codex após mudar os acessos.
+Cada push na `main` gera uma prévia para Apple Silicon e Intel em GitHub Actions. O workflow publica os discos e seus checksums em uma release de prévia. Builds de distribuição com Developer ID e notarização exigem credenciais Apple próprias.
 
-## Configurar outro cliente MCP
+## Documentação
 
-Inicie `gateway.py` usando `modules/mac-cua/.venv/bin/python`. O transporte é stdio. Para clientes antigos, `FOOTBRIDGE_API_KEY` no ambiente ainda seleciona o acesso por chave. O exemplo do Codex está em `codex-mcp.example.toml`.
+- [Matriz de capacidades](MATRIZ-CAPACIDADES.md)
+- [Plano do projeto](PLANO-MEU-MAC-MCP.md)
+- [Clientes MCP](docs/clients.md)
+- [Permissões e privacidade](docs/permissions-and-privacy.md)
+- [Solução de problemas](docs/troubleshooting.md)
 
-## Limites desta primeira versão
+## Créditos
 
-- A aprovação das integrações OAuth acontece na interface do Meu Mac MCP.
-- O build usa uma identidade Apple Development disponível no Keychain ou assinatura ad hoc como alternativa. O macOS pode solicitar permissões novamente se a assinatura mudar.
-- A ponte enumera as ferramentas quando inicia. Reinicie o servidor depois de mudar os acessos no Footbridge.
-- A ponte não encaminha `_meta` de ferramentas do Footbridge, usado por algumas interfaces para cartões e recursos interativos. Esquemas e resultados MCP portáveis são encaminhados.
-- Computer Use fica em um backend separado e não reproduz toda a lista de ações do Macuse. Nesta base são 9 ferramentas `mac-cua`.
-- Os tokens OAuth são armazenados no Keychain. A conexão pode ser encerrada em Clients.
-- A instalação pessoal depende deste checkout e do ambiente Python local.
-- Acesso a dados e ações depende das permissões que você conceder no Footbridge e no macOS. Mapas envia consultas ao serviço da Apple.
-
-## Fontes e licenças
-
-- [Footbridge — Apache-2.0](https://github.com/mrahmadt/footbridge)
-- [mac-cua — Apache-2.0](https://github.com/hyprcat/mac-cua)
+Construído sobre [Footbridge](https://github.com/mrahmadt/footbridge) e [mac-cua](https://github.com/hyprcat/mac-cua), sob Apache 2.0. Consulte [LICENSE](LICENSE), [NOTICE](NOTICE) e [licenças de terceiros](THIRD_PARTY_LICENSES.md).

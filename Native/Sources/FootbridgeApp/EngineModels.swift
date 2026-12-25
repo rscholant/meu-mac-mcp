@@ -109,7 +109,7 @@ enum Integration: String, CaseIterable, Identifiable, Codable {
         case .location:
             "Gives a client your precise position. Grant it only to clients you trust with where you are."
         case .weather:
-            "Uses the Footbridge Weather shortcut on this Mac. The cities clients ask about are sent to Apple to get their weather."
+            "Uses the existing weather shortcut named Footbridge Weather on this Mac. The cities clients ask about are sent to Apple to get their weather."
         default:
             nil
         }
@@ -163,7 +163,7 @@ struct RemoteStatus: Codable, Equatable {
 
     var isOnline: Bool { state == "online" }
 
-    /// True when a tailnet policy change is needed, rather than a retry Footbridge makes itself.
+    /// True when a tailnet policy change is needed, rather than a retry Meu Mac MCP makes itself.
     var needsTailnetSetting: Bool {
         state == "blocked" && ["https_disabled", "funnel_not_allowed", "funnel_port_not_allowed"].contains(problem ?? "")
     }

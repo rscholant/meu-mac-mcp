@@ -1,4 +1,4 @@
-// Package daemon runs the Footbridge engine for the signed-in user: it owns
+// Package daemon runs the Meu Mac MCP engine for the signed-in user: it owns
 // the client store, the native bridge, the MCP listeners, and the background
 // services, and it is administered only through a private control channel
 // held by the menu-bar app.
@@ -23,13 +23,13 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
-	"github.com/mrahmadt/footbridge/engine/internal/integrations"
-	"github.com/mrahmadt/footbridge/engine/internal/mcpserver"
-	"github.com/mrahmadt/footbridge/engine/internal/native"
-	"github.com/mrahmadt/footbridge/engine/internal/netpolicy"
-	"github.com/mrahmadt/footbridge/engine/internal/seal"
-	"github.com/mrahmadt/footbridge/engine/internal/tools"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/integrations"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/mcpserver"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/native"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/netpolicy"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/seal"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/tools"
 )
 
 const (
@@ -563,7 +563,7 @@ func lockSupportDir(dir string) (*os.File, error) {
 	if err := syscall.Flock(int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
 		lock.Close()
 		if errors.Is(err, syscall.EWOULDBLOCK) {
-			return nil, errors.New("another Footbridge engine is already running for this user")
+			return nil, errors.New("another Meu Mac MCP engine is already running for this user")
 		}
 		return nil, err
 	}

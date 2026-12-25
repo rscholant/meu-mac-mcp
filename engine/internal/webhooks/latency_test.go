@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
 )
 
 // Opt in because both experiments use a real clock and 100 synthetic events.

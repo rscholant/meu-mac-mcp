@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
-	"github.com/mrahmadt/footbridge/engine/internal/integrations"
-	"github.com/mrahmadt/footbridge/engine/internal/tools"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/integrations"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/tools"
 )
 
 func TestEveryLinkedToolResolvesToItsIntegration(t *testing.T) {

@@ -1,4 +1,4 @@
-# Contributing to Footbridge
+# Contributing to Meu Mac MCP
 
 Thanks for helping. This guide covers building, testing, and the rules every change must follow.
 
@@ -39,29 +39,20 @@ swift test --package-path Native
 
 ```sh
 Scripts/build-development-app.sh --install
-open ~/Applications/Footbridge.app
+open "$HOME/Applications/Meu Mac MCP.app"
 ```
 
 macOS ties privacy permissions to the code signature. The script signs with `FOOTBRIDGE_SIGN_IDENTITY` if set, or with the first Apple Development identity in your keychain. Without one, the build is ad-hoc signed and loses its permissions on every rebuild.
 
-## Release build
+## Release previews
 
 ```sh
 Scripts/build-release.sh --unsigned
 ```
 
-This builds an ad-hoc signed universal disk image in `dist/` for testing, with native arm64 and x86_64 slices in the app and both helpers. Its name ends in `UNSIGNED` and it isn't for distribution. The build Mac needs an Xcode SDK supporting both architectures. A release build needs a Developer ID Application identity in `FOOTBRIDGE_RELEASE_IDENTITY` and a notarytool keychain profile in `FOOTBRIDGE_NOTARY_PROFILE`; see the comments at the top of the script. `--notarize-app-with-xcode` notarizes the app through the Apple account signed in to Xcode instead; without a notary profile the disk image stays unnotarized and its name ends in `DMG-NOT-NOTARIZED`. Never commit credentials or print them in logs.
+This builds a universal ad-hoc disk image for local smoke checks. Pushes to `main` run `.github/workflows/release.yml`, which builds separate Apple silicon and Intel previews and publishes them to GitHub Releases. Those automated builds are not notarized by Apple. Developer ID distribution requires Apple signing and notarization credentials that are not stored in this repository.
 
-The application icon is drawn by `Scripts/make-app-icon.swift`. After changing the drawing, run `swift Scripts/make-app-icon.swift` and commit the regenerated `Native/Resources/AppIcon.icns`. The menu-bar glyph in `Native/Sources/FootbridgeApp/MenuBarIcon.swift` draws the same bridge and keystone shapes; update it when the mark changes.
-
-### Publishing updates
-
-1. Once on the release Mac, run `swift build --package-path Native` and `Native/.build/artifacts/native/Sparkle/bin/generate_keys --account dev.footbridge.Footbridge`. Keep the private Ed25519 key in Keychain and back it up securely. Do not commit it. The release builder reads the public key for the app; the Sparkle tools use the private key for signing.
-2. Set `CFBundleShortVersionString` (`X.Y.Z`) and **increase `CFBundleVersion`** in `Native/AppInfo.plist`. About displays both; Sparkle compares build numbers. Run the signed, notarized release build. Only that build embeds the feed URL and public key before signing, and generates `dist/appcast.xml` against the final stapled DMG.
-3. Attach `appcast.xml`, `Footbridge-X.Y.Z-universal.dmg`, and its checksum to **the same draft GitHub Release** with tag `vX.Y.Z`. Publish as **Latest** only once all assets are attached. The app requests `https://github.com/mrahmadt/footbridge/releases/latest/download/appcast.xml`; the signed feed points to the immutable tag's DMG. Both must be publicly readable without credentials. Never edit the generated XML or replace the DMG after signing.
-4. For MCP directories, pack the relay from the notarized app with `Scripts/package-mcpb.sh /path/to/Footbridge.app`, attach the `.mcpb` to the release, then update `version`, the bundle URL, and `fileSha256` in `server.json` and the versions in `gemini-extension.json` and `integrations/`, and run the **Publish to the MCP Registry** workflow.
-
-Ad-hoc, development, and non-notarized disk images are notice-only. They never generate a publishable update feed. To exercise installation locally without a production key or changing an installed Footbridge, run `swift build --package-path Native` followed by `python3 Scripts/tests/signed-update.py`.
+The application icon is drawn by `Scripts/make-app-icon.swift`. After changing it, run `swift Scripts/make-app-icon.swift` and commit the regenerated `Native/Resources/AppIcon.icns`. The menu-bar glyph shares the product mark; update it too.
 
 ## Dependencies
 

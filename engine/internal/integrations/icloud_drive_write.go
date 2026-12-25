@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
-	"github.com/mrahmadt/footbridge/engine/internal/native"
-	"github.com/mrahmadt/footbridge/engine/internal/tools"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/native"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/tools"
 )
 
 // MaxUploadLinkBytes is the largest file an iCloud Drive upload link accepts.
@@ -34,7 +34,7 @@ type UploadLinks interface {
 // client is allowed to change files in them.
 func iCloudDriveWriteFolders(client identity.Client) ([]string, error) {
 	if !client.ICloudDriveWrite {
-		return nil, &tools.Error{Code: tools.CodeReadOnly, Message: "this client can read iCloud Drive but is not allowed to change files; turn on Full Access for it in Footbridge Settings › Clients"}
+		return nil, &tools.Error{Code: tools.CodeReadOnly, Message: "this client can read iCloud Drive but is not allowed to change files; turn on Full Access for it in Meu Mac MCP Settings › Clients"}
 	}
 	return iCloudDriveFolders(client)
 }
@@ -203,7 +203,7 @@ func iCloudDriveWriteTools(d *Deps) []*tools.Tool {
 		}),
 		tools.New(tools.Spec{
 			Name: "icloud_drive_get_upload_link", Integration: identity.ICloudDrive, Title: "Get iCloud Drive upload link",
-			Description: "Create a private link that accepts one file up to 100 MB, saved with the given name in an iCloud Drive folder selected for this client. Needs Full Access. Send the bytes in the body of a single HTTP PUT (with a Content-Length header) to the returned url within 10 minutes, through the same Footbridge address this request used. The link works once. With on_conflict replace, an existing file with the name is moved to the Trash when the upload arrives.",
+			Description: "Create a private link that accepts one file up to 100 MB, saved with the given name in an iCloud Drive folder selected for this client. Needs Full Access. Send the bytes in the body of a single HTTP PUT (with a Content-Length header) to the returned url within 10 minutes, through the same Meu Mac MCP address this request used. The link works once. With on_conflict replace, an existing file with the name is moved to the Trash when the upload arrives.",
 			Destructive: true,
 			Enums:       iCloudDriveFileConflictEnums,
 		}, func(ctx context.Context, call tools.Call, in iCloudDriveNewFileInput) (any, error) {

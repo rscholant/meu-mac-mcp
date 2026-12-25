@@ -161,7 +161,7 @@ func (opaqueCrypto) Decrypt(value string) (string, error) {
 }
 
 // signingKey is an ephemeral ES256 key for the ID tokens the protocol library
-// always issues alongside access tokens. Footbridge does not act as an OpenID
+// always issues alongside access tokens. Meu Mac MCP does not act as an OpenID
 // provider and publishes no key set, so ID tokens carry no meaning to clients.
 type signingKey struct {
 	id  string
@@ -191,10 +191,10 @@ func (st *storage) CreateAuthRequest(ctx context.Context, in *oidc.AuthRequest, 
 		return nil, oidc.ErrServerError().WithParent(err)
 	}
 	if !settings.AllowNew {
-		return nil, oidc.ErrAccessDenied().WithDescription("New connections are turned off in Footbridge.")
+		return nil, oidc.ErrAccessDenied().WithDescription("New connections are turned off in Meu Mac MCP.")
 	}
 	if slices.Contains(in.Prompt, oidc.PromptNone) {
-		return nil, oidc.ErrLoginRequired().WithDescription("Connections must be approved in the Footbridge app.")
+		return nil, oidc.ErrLoginRequired().WithDescription("Connections must be approved in the Meu Mac MCP app.")
 	}
 	if in.CodeChallenge == "" || in.CodeChallengeMethod != oidc.CodeChallengeMethodS256 {
 		return nil, oidc.ErrInvalidRequest().WithDescription("PKCE with S256 is required.")
@@ -468,7 +468,7 @@ func (s *Server) createGrant(ctx context.Context, req *authRequest, withRefresh 
 		return "", "", time.Time{}, oidc.ErrInvalidGrant().WithDescription("The code was issued for a different resource.")
 	}
 	if _, err := s.store.OAuthPrincipal(req.Subject, req.Generation); err != nil {
-		return "", "", time.Time{}, oidc.ErrInvalidGrant().WithDescription("The linked Footbridge client is no longer authorized.")
+		return "", "", time.Time{}, oidc.ErrInvalidGrant().WithDescription("The linked Meu Mac MCP client is no longer authorized.")
 	}
 	if err := s.consumeCode(req.Code); err != nil {
 		return "", "", time.Time{}, err

@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
 )
 
 // Authenticator resolves bearer credentials (API keys or OAuth tokens).

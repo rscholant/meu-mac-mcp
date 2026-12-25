@@ -60,13 +60,13 @@ private struct LocalServerSection: View {
                         .disabled(!portChanged || model.isMutating)
                 }
             }
-            Toggle("Open Footbridge at login", isOn: Binding(
+            Toggle("Open Meu Mac MCP at login", isOn: Binding(
                 get: { model.opensAtLogin },
                 set: { model.setOpensAtLogin($0) }
             ))
             if model.loginItemNeedsApproval {
                 HStack {
-                    Text("Allow Footbridge in Login Items to finish turning this on.")
+                    Text("Allow Meu Mac MCP in Login Items to finish turning this on.")
                         .foregroundStyle(Palette.chromeYellow)
                     Spacer()
                     Button("Open Login Items") { model.openLoginItemsSettings() }
@@ -111,7 +111,7 @@ private struct SleepSection: View {
                 set: { model.setKeepsMacAwake($0) }
             ))
             if model.keepsMacAwake, !model.isOnAdapterPower {
-                Text("Footbridge can only keep this Mac awake when it can confirm adapter power.")
+                Text("Meu Mac MCP can only keep this Mac awake when it can confirm adapter power.")
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -170,7 +170,7 @@ private struct NetworkSection: View {
             }
 
             Picker("Encryption", selection: $draft.tlsMode) {
-                Text("HTTPS with a Footbridge certificate").tag("self_signed")
+                Text("HTTPS with a Meu Mac MCP certificate").tag("self_signed")
                 Text("HTTPS with my certificate").tag("custom")
                 Text("None; my network path is already encrypted").tag("encrypted_path")
             }
@@ -246,7 +246,7 @@ private struct NetworkSection: View {
         } header: {
             Text("Private network")
         } footer: {
-            Text("Footbridge listens only on the address you choose and refuses devices outside the allowed list; each request still needs a client key. Network isolation, such as a VLAN, is set up on your router or switch. Footbridge cannot create or verify it. With a Footbridge certificate, compare the fingerprint above when a client first connects.")
+            Text("Meu Mac MCP listens only on the address you choose and refuses devices outside the allowed list; each request still needs a client key. Network isolation, such as a VLAN, is set up on your router or switch. Meu Mac MCP cannot create or verify it. With a Meu Mac MCP certificate, compare the fingerprint above when a client first connects.")
         }
     }
 
@@ -292,7 +292,7 @@ private struct NetworkSection: View {
             return
         }
         if next.enabled, next.address.isEmpty {
-            model.errorMessage = "Choose the address Footbridge should listen on."
+            model.errorMessage = "Choose the address Meu Mac MCP should listen on."
             return
         }
         if next.port == localPort {
@@ -357,7 +357,7 @@ private struct RemoteSection: View {
 
             LabeledContent("Device name") {
                 HStack(spacing: 8) {
-                    TextField("Device name", text: $hostname, prompt: Text("footbridge"))
+                    TextField("Device name", text: $hostname, prompt: Text("meu-mac-mcp"))
                         .labelsHidden()
                         .frame(width: 180)
                         .onSubmit(applyHostname)
@@ -371,7 +371,7 @@ private struct RemoteSection: View {
                     .foregroundStyle(Palette.oxideOrange)
             }
 
-            Toggle("Turn on when Footbridge opens", isOn: Binding(
+            Toggle("Turn on when Meu Mac MCP opens", isOn: Binding(
                 get: { remote?.autoStart ?? model.settings?.remote.autoStart ?? false },
                 set: { model.setRemote(autoStart: $0) }
             ))
@@ -392,13 +392,13 @@ private struct RemoteSection: View {
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Gives this Mac a public HTTPS address through Tailscale Funnel. You need a Tailscale account. The first time, sign in from this page, then turn on HTTPS certificates and allow Funnel for this device in the Tailscale admin console. The address ends in your tailnet's ts.net name and appears in public certificate logs.")
-                Text("Encryption ends on this Mac: Tailscale relays requests without reading them, but sees the device name, client IP addresses, and the timing and volume of traffic. Every request still needs a client key or an approved sign-in. The private-network device list does not apply here, because Footbridge cannot verify a public client's address. Funnel is a beta service with bandwidth limits.")
+                Text("Encryption ends on this Mac: Tailscale relays requests without reading them, but sees the device name, client IP addresses, and the timing and volume of traffic. Every request still needs a client key or an approved sign-in. The private-network device list does not apply here, because Meu Mac MCP cannot verify a public client's address. Funnel is a beta service with bandwidth limits.")
             }
         }
         .confirmationDialog("Forget this Mac's remote access?", isPresented: $confirmingForget) {
             Button("Forget This Mac", role: .destructive) { model.forgetRemote() }
         } message: {
-            Text("Footbridge turns remote access off, signs this Mac out of Tailscale, and deletes its stored identity and certificates. The public address stops working, and you will need to sign in again to use it.")
+            Text("Meu Mac MCP turns remote access off, signs this Mac out of Tailscale, and deletes its stored identity and certificates. The public address stops working, and you will need to sign in again to use it.")
         }
     }
 

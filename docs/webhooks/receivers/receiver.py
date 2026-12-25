@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Minimal Footbridge webhook receiver using only the Python standard library.
+"""Minimal Meu Mac MCP webhook receiver using only the Python standard library.
 
 Usage:
     FOOTBRIDGE_WEBHOOK_SECRET=whsec_... python3 receiver.py [--port 8787]
@@ -7,7 +7,7 @@ Usage:
 During secret rotation, set FOOTBRIDGE_WEBHOOK_SECRET to both secrets separated by
 a space; requests signed with either are accepted.
 
-Serve it behind HTTPS (a reverse proxy or tunnel you control). Footbridge only
+Serve it behind HTTPS (a reverse proxy or tunnel you control). Meu Mac MCP only
 sends to plain-HTTP or private-network destinations that the Mac owner has
 explicitly approved.
 """
@@ -71,7 +71,7 @@ class Store:
 
 
 def handle_event(event):
-    """Replace with your own processing. Raise to have Footbridge retry."""
+    """Replace with your own processing. Raise to have Meu Mac MCP retry."""
     data = event["data"]
     summary = data.get("subject") or data.get("message") or data.get("chat_id") or ""
     print(f'{event["event_type"]} {event["event_id"]} {summary}', flush=True)

@@ -7,12 +7,12 @@ import (
 	"encoding/json"
 	"sync"
 
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
-	"github.com/mrahmadt/footbridge/engine/internal/native"
-	"github.com/mrahmadt/footbridge/engine/internal/tools"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/native"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/tools"
 )
 
-// Location Services authorizes the Footbridge app itself, not helper processes
+// Location Services authorizes the Meu Mac MCP app itself, not helper processes
 // it starts, so each location fix is read by the app. The engine sends a
 // location.request event over the control channel and the app answers with
 // the location.result operation.
@@ -45,7 +45,7 @@ func (d *Daemon) currentLocation(ctx context.Context, precision identity.Locatio
 	connected := d.controlActive
 	d.mu.Unlock()
 	if !connected {
-		return nil, &tools.Error{Code: tools.CodeAppNotRunning, Message: "the Footbridge app is not connected, so the location can't be read", Retryable: true}
+		return nil, &tools.Error{Code: tools.CodeAppNotRunning, Message: "the Meu Mac MCP app is not connected, so the location can't be read", Retryable: true}
 	}
 	random := make([]byte, 16)
 	if _, err := rand.Read(random); err != nil {

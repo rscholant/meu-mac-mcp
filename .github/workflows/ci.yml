@@ -70,7 +70,7 @@ jobs:
           dmg=$(ls dist/*.dmg)
           mnt=$(mktemp -d)
           hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg"
-          app="$mnt/Footbridge.app"
+          app="$mnt/Meu Mac MCP.app"
           for f in Contents/MacOS/FootbridgeApp Contents/Helpers/footbridge-engine Contents/Helpers/footbridge-native-bridge \
                    Contents/Resources/LICENSE Contents/Resources/NOTICE Contents/Resources/ThirdPartyNotices.txt \
                    Contents/Resources/AppIcon.icns Contents/Frameworks/Sparkle.framework/Sparkle \

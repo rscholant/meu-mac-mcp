@@ -28,7 +28,7 @@ HELPERS = ROOT.parent / "Helpers"
 BUNDLED = (ROOT / "gateway.py").is_file() and (HELPERS / "footbridge-engine").is_file()
 COMPUTER_APP = (HELPERS if BUNDLED else Path.home() / "Applications/Meu Mac MCP.app/Contents/Helpers") / "Meu Mac MCP Computer.app/Contents/MacOS/MeuMacComputer"
 MAC_CUA_PYTHON = COMPUTER_APP if BUNDLED else MAC_CUA / ".venv" / "bin" / "python"
-FOOTBRIDGE_ENGINE = HELPERS / "footbridge-engine" if BUNDLED else ROOT / "Native/.build/Footbridge.app/Contents/Helpers/footbridge-engine"
+FOOTBRIDGE_ENGINE = HELPERS / "footbridge-engine" if BUNDLED else ROOT / "Native/.build/Meu Mac MCP.app/Contents/Helpers/footbridge-engine"
 
 
 def configured_upstreams() -> tuple[list[tuple[str, StdioServerParameters | str]], list[tuple[str, str]]]:
@@ -46,7 +46,7 @@ def configured_upstreams() -> tuple[list[tuple[str, StdioServerParameters | str]
             url = endpoint()
             access_token(url)
         except (OSError, ValueError, KeyError, RuntimeError, httpx.HTTPError) as exc:
-            apps_problems.append(f"OAuth local indisponível ({type(exc).__name__}). Execute footbridge_oauth.py com o Footbridge aberto.")
+            apps_problems.append(f"OAuth local indisponível ({type(exc).__name__}). Execute footbridge_oauth.py com o Meu Mac MCP aberto.")
     if apps_problems:
         failures.append(("apps", "; ".join(apps_problems)))
     elif api_key:

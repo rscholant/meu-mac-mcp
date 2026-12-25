@@ -1,5 +1,5 @@
 // Package seal encrypts engine secrets at rest with a key held by the
-// Footbridge app in the macOS Keychain. The engine receives the key over its
+// Meu Mac MCP app in the macOS Keychain. The engine receives the key over its
 // private control channel after start-up; until then it is locked and cannot
 // create or use sealed secrets.
 package seal

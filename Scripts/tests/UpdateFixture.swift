@@ -1,7 +1,7 @@
 import AppKit
 import Combine
 
-// Runs the shipping update controller without starting Footbridge or any of its services.
+// Runs the shipping update controller without starting Meu Mac MCP or any of its services.
 @main
 @MainActor
 enum UpdateFixture {

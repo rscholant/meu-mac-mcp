@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
 )
 
 func fileSourceHarness(t *testing.T, interval time.Duration) (*harness, map[identity.Integration]string) {

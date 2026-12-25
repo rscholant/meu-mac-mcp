@@ -3,7 +3,7 @@ import FootbridgeNative
 import SwiftUI
 
 /// Shows whether the "Footbridge Weather" shortcut is in the owner's library,
-/// and adds it: Footbridge signs the shortcut on this Mac and opens it in
+/// and adds it: Meu Mac MCP signs the shortcut on this Mac and opens it in
 /// Shortcuts, where the owner clicks Add Shortcut.
 struct WeatherShortcutStatus: View {
     private enum Phase: Equatable {
@@ -46,7 +46,7 @@ struct WeatherShortcutStatus: View {
                             .foregroundStyle(Palette.chromeYellow)
                         Button("Add Shortcut…", action: add)
                     }
-                    Text("After you add it, Footbridge checks current, daily, and hourly weather for Cupertino, California. Shortcuts may ask you to allow each action; choose Always Allow. These sample place details are sent to Apple.")
+                    Text("After you add it, Meu Mac MCP checks current, daily, and hourly weather for Cupertino, California. Shortcuts may ask you to allow each action; choose Always Allow. These sample place details are sent to Apple.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -95,7 +95,7 @@ struct WeatherShortcutStatus: View {
         Task {
             let made = await Task.detached(priority: .userInitiated) { Result { try WeatherOps.makeSignedShortcut() } }.value
             guard case .success(let file) = made else {
-                state = .failed("Footbridge couldn't prepare the shortcut.")
+                state = .failed("Meu Mac MCP couldn't prepare the shortcut.")
                 return
             }
             defer { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
@@ -136,7 +136,7 @@ struct WeatherShortcutStatus: View {
 
     private static func state(for count: Int?) -> Phase {
         switch count {
-        case nil: .failed("Footbridge couldn't read your shortcuts.")
+        case nil: .failed("Meu Mac MCP couldn't read your shortcuts.")
         case 0: .missing
         case 1: .installed
         case let n?: .duplicates(n)

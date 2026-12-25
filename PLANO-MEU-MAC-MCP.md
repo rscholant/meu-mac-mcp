@@ -10,8 +10,8 @@ Oferecer um MCP local para as tarefas mais úteis do Macuse, combinando backends
 
 - O app compila em `Native/.build/Footbridge.app` e é instalado como Meu Mac MCP, mantendo o identificador `dev.footbridge.Footbridge`.
 - As dependências Python estão instaladas em `modules/mac-cua/.venv`.
-- `gateway.py` inicializa Footbridge e `mac-cua`, prefixa nomes com `apps__` e `computer__` e encaminha chamadas.
-- Footbridge lista 75 ferramentas; `mac-cua`, 9; a conexão Macuse inventariada lista 69.
+- `gateway.py` inicializa Meu Mac MCP e `mac-cua`, prefixa nomes com `apps__` e `computer__` e encaminha chamadas.
+- Meu Mac MCP lista 75 ferramentas; `mac-cua`, 9; a conexão Macuse inventariada lista 69.
 - O gateway usa OAuth com renovação automática e guarda tokens no Keychain. A leitura de Calendário foi confirmada após a troca de assinatura.
 - O gateway enumera ferramentas ao iniciar, desativa `tools/list_changed` e remove `_meta` das definições.
 - O gateway tenta iniciar cada backend isoladamente e mantém ferramentas dos backends saudáveis.
@@ -29,11 +29,11 @@ Oferecer um MCP local para as tarefas mais úteis do Macuse, combinando backends
 
 Tentar iniciar cada backend de forma independente. Disponibilizar ferramentas somente dos backends que inicializaram. Registrar em `stderr` qual backend falhou, sem incluir chave nem conteúdo pessoal. Se nenhum backend iniciar, encerrar com um erro agregado e claro.
 
-Manter `gateway.py` como adaptador: inicializar sessões, prefixar nomes, encaminhar chamadas e traduzir erros. A lógica Apple continua no Footbridge; Computer Use continua no `mac-cua`. Não criar ferramenta artificial de status nesta etapa.
+Manter `gateway.py` como adaptador: inicializar sessões, prefixar nomes, encaminhar chamadas e traduzir erros. A lógica Apple continua no Meu Mac MCP; Computer Use continua no `mac-cua`. Não criar ferramenta artificial de status nesta etapa.
 
 ### 2. Validar conexão local com operações sem escrita
 
-1. Criar um cliente no Footbridge e conceder acesso somente de leitura ao Calendário. Concluído.
+1. Criar um cliente no Meu Mac MCP e conceder acesso somente de leitura ao Calendário. Concluído.
 2. Executar `footbridge_oauth.py` para salvar os tokens localmente, fora do projeto. Concluído.
 3. Conectar o Codex em Settings → Clients → Codex, com backup da configuração. Concluído.
 4. Conferir as ferramentas visíveis conforme as permissões concedidas.
@@ -44,7 +44,7 @@ Manter `gateway.py` como adaptador: inicializar sessões, prefixar nomes, encami
 
 ### 3. Construir matriz de capacidades
 
-Comparar Macuse, Footbridge e `mac-cua` operação por operação nos três grupos aprovados. Para cada linha, registrar estado (completa, parcial, ausente ou não verificada), entrada e saída, permissões, efeitos de escrita, riscos de resultado incerto e tratamento de erros.
+Comparar Macuse, Meu Mac MCP e `mac-cua` operação por operação nos três grupos aprovados. Para cada linha, registrar estado (completa, parcial, ausente ou não verificada), entrada e saída, permissões, efeitos de escrita, riscos de resultado incerto e tratamento de erros.
 
 A comparação por código está em [MATRIZ-CAPACIDADES.md](MATRIZ-CAPACIDADES.md). A validação no Mac continua na etapa 2.
 
@@ -56,7 +56,7 @@ Implementar uma lacuna por vez no backend responsável. Para escritas, documenta
 
 ### 5. Revisar capacidades opcionais
 
-Depois do fluxo principal, verificar se o Codex suporta os metadados `_meta` usados pelas interfaces interativas do Footbridge. Encaminhar somente metadados compatíveis. Manter reinício do gateway como forma de atualizar ferramentas até haver necessidade concreta de notificações dinâmicas.
+Depois do fluxo principal, verificar se o Codex suporta os metadados `_meta` usados pelas interfaces interativas do Meu Mac MCP. Encaminhar somente metadados compatíveis. Manter reinício do gateway como forma de atualizar ferramentas até haver necessidade concreta de notificações dinâmicas.
 
 ## Critérios gerais de pronto
 

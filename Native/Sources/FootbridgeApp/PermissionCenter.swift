@@ -537,7 +537,7 @@ final class PermissionCenter: ObservableObject {
 
 }
 
-/// Tracks Footbridge's Location Services authorization and asks for it.
+/// Tracks Meu Mac MCP's Location Services authorization and asks for it.
 /// Core Location reports every change, including the first state, to the delegate.
 @MainActor
 private final class LocationAuthorization: NSObject, CLLocationManagerDelegate {

@@ -21,13 +21,13 @@ enum EK {
         switch EKEventStore.authorizationStatus(for: type) {
         case .fullAccess: return
         case .notDetermined:
-            throw BridgeError("permission_not_requested", "\(name) access has not been granted yet. Grant it in Footbridge → Permissions.")
+            throw BridgeError("permission_not_requested", "\(name) access has not been granted yet. Grant it in Meu Mac MCP → Permissions.")
         case .writeOnly:
             throw BridgeError("permission_denied", "\(name) access is write-only. Allow full access in System Settings → Privacy & Security → \(name == "Calendar" ? "Calendars" : name).")
         case .restricted:
             throw BridgeError("permission_restricted", "\(name) access is restricted on this Mac.")
         default:
-            throw BridgeError("permission_denied", "\(name) access is denied. Allow Footbridge in System Settings → Privacy & Security → \(name == "Calendar" ? "Calendars" : name).")
+            throw BridgeError("permission_denied", "\(name) access is denied. Allow Meu Mac MCP in System Settings → Privacy & Security → \(name == "Calendar" ? "Calendars" : name).")
         }
     }
 

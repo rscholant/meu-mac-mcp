@@ -1,4 +1,4 @@
-module github.com/mrahmadt/footbridge
+module github.com/rscholant/meu-mac-mcp
 
 go 1.27.4
 

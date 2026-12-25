@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
-	"github.com/mrahmadt/footbridge/engine/internal/native"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/native"
 )
 
 type fileBridge struct{ path string }

@@ -2,8 +2,8 @@ import CoreLocation
 import Foundation
 
 /// Location Services through Core Location. Location Services authorizes the
-/// Footbridge app, not helper processes it starts, so the app runs these when
-/// the engine asks for a location; Footbridge requests access in Settings › Permissions.
+/// Meu Mac MCP app, not helper processes it starts, so the app runs these when
+/// the engine asks for a location; Meu Mac MCP requests access in Settings › Permissions.
 public enum LocationOps {
     static let fixTimeout: TimeInterval = 20
 
@@ -24,9 +24,9 @@ public enum LocationOps {
         switch status {
         case .authorizedAlways, .authorizedWhenInUse: return nil
         case .notDetermined:
-            return BridgeError("permission_not_requested", "Location access has not been granted yet. Grant it in Footbridge → Permissions.")
+            return BridgeError("permission_not_requested", "Location access has not been granted yet. Grant it in Meu Mac MCP → Permissions.")
         case .denied:
-            return BridgeError("permission_denied", "Location access is denied. Allow Footbridge in System Settings → Privacy & Security → Location Services.")
+            return BridgeError("permission_denied", "Location access is denied. Allow Meu Mac MCP in System Settings → Privacy & Security → Location Services.")
         case .restricted:
             return BridgeError("permission_restricted", "Location access is restricted on this Mac.")
         @unknown default:

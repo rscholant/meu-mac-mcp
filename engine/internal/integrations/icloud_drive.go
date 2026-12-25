@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
-	"github.com/mrahmadt/footbridge/engine/internal/native"
-	"github.com/mrahmadt/footbridge/engine/internal/tools"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/native"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/tools"
 )
 
 type iCloudDriveListInput struct {
@@ -82,7 +82,7 @@ func ResolveICloudDriveFileUpTo(ctx context.Context, bridge native.Caller, clien
 
 func iCloudDriveFolders(client identity.Client) ([]string, error) {
 	if len(client.ICloudDriveFolders) == 0 {
-		return nil, &tools.Error{Code: tools.CodeSourceUnavailable, Message: "no iCloud Drive folders are selected for this client; choose folders in Footbridge Settings › Clients"}
+		return nil, &tools.Error{Code: tools.CodeSourceUnavailable, Message: "no iCloud Drive folders are selected for this client; choose folders in Meu Mac MCP Settings › Clients"}
 	}
 	return append([]string(nil), client.ICloudDriveFolders...), nil
 }
@@ -197,7 +197,7 @@ func iCloudDriveReadTools(d *Deps) []*tools.Tool {
 		}),
 		tools.New(tools.Spec{
 			Name: "icloud_drive_get_download_link", Integration: identity.ICloudDrive, Title: "Get iCloud Drive download link",
-			Description: "Create a private link that downloads one file up to 100 MB. The link works for a single HTTP GET within 10 minutes, only through the same Footbridge address this request used. Fetch it with an HTTP tool or share it with the user rather than reading the file into the conversation. Cloud-only files start downloading and must be requested again after sync completes.",
+			Description: "Create a private link that downloads one file up to 100 MB. The link works for a single HTTP GET within 10 minutes, only through the same Meu Mac MCP address this request used. Fetch it with an HTTP tool or share it with the user rather than reading the file into the conversation. Cloud-only files start downloading and must be requested again after sync completes.",
 			ReadOnly:    true,
 		}, func(ctx context.Context, call tools.Call, in iCloudDriveItemInput) (any, error) {
 			id, err := tools.RequireText("item_id", in.ItemID, 4096)

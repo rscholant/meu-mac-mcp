@@ -26,7 +26,7 @@ struct OAuthConsentSheet: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Allow this app to connect?")
                             .font(.title3.weight(.semibold))
-                        Text("Approve only if you just started signing in from an AI app or tool. Footbridge never asks for approval on its own.")
+                        Text("Approve only if you just started signing in from an AI app or tool. Meu Mac MCP never asks for approval on its own.")
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                         if request.scopes.contains("offline_access") {

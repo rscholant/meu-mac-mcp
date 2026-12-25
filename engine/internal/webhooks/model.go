@@ -15,7 +15,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
 )
 
 // SchemaVersion is the payload schema version sent with every event.

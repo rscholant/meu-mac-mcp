@@ -16,8 +16,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/mrahmadt/footbridge/engine/internal/daemon"
-	"github.com/mrahmadt/footbridge/engine/internal/netpolicy"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/daemon"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/netpolicy"
 )
 
 // Service states.
@@ -32,7 +32,7 @@ const (
 	StateBlocked         = "blocked"
 	StateError           = "error"
 	StateStopping        = "stopping"
-	defaultHostname      = "footbridge"
+	defaultHostname      = "meu-mac-mcp"
 	maxConcurrentRemote  = 32
 	defaultRetryInterval = 20 * time.Second
 )
@@ -55,10 +55,10 @@ var problemMessages = map[string]string{
 	problemHTTPSDisabled:    "Turn on HTTPS certificates for your tailnet in the Tailscale admin console, then wait a moment.",
 	problemFunnelNotAllowed: "Allow Funnel for this device in your tailnet policy (the \"funnel\" node attribute), then wait a moment.",
 	problemFunnelPort:       "Your tailnet policy does not allow Funnel on port 443 for this device.",
-	problemCertificate:      "Could not get an HTTPS certificate yet. Footbridge will keep trying.",
-	problemFunnelFailed:     "Could not turn on public forwarding yet. Footbridge will keep trying.",
-	problemUnreachable:      "Could not reach Tailscale. Footbridge will keep trying.",
-	problemServeStopped:     "Public forwarding stopped unexpectedly. Footbridge will try again.",
+	problemCertificate:      "Could not get an HTTPS certificate yet. Meu Mac MCP will keep trying.",
+	problemFunnelFailed:     "Could not turn on public forwarding yet. Meu Mac MCP will keep trying.",
+	problemUnreachable:      "Could not reach Tailscale. Meu Mac MCP will keep trying.",
+	problemServeStopped:     "Public forwarding stopped unexpectedly. Meu Mac MCP will try again.",
 }
 
 // Status is the remote access state shown in the app.
@@ -302,7 +302,7 @@ func (s *Service) waitUnlocked(ctx context.Context, r *run) bool {
 	if sealer.Unlocked() {
 		return true
 	}
-	s.update(r, Status{State: StateStarting, Message: "Waiting for Footbridge to unlock its secure storage."})
+	s.update(r, Status{State: StateStarting, Message: "Waiting for Meu Mac MCP to unlock its secure storage."})
 	unlocked := make(chan struct{})
 	var once sync.Once
 	sealer.OnUnlock(func() { once.Do(func() { close(unlocked) }) })
@@ -617,7 +617,7 @@ func (s *Service) opForget(ctx context.Context, raw json.RawMessage) (any, error
 	loggedOut := false
 	if wasSignedIn {
 		if !s.d.Sealer().Unlocked() {
-			return nil, &daemon.ControlError{Code: "locked", Message: "secure storage is locked; reopen Footbridge and try again"}
+			return nil, &daemon.ControlError{Code: "locked", Message: "secure storage is locked; reopen Meu Mac MCP and try again"}
 		}
 		loggedOut = s.logout(ctx)
 	}

@@ -21,7 +21,7 @@ struct AboutSettings: View {
                     }
                 }
                 Text("Connect MCP clients to the Apple apps you choose on this Mac.")
-                Link("Footbridge on GitHub", destination: ReleaseUpdates.repository)
+                Link("Meu Mac MCP on GitHub", destination: ReleaseUpdates.repository)
             }
             Section {
                 Toggle("Automatically check for updates", isOn: Binding(get: { updates.automatic }, set: updates.setAutomatic))

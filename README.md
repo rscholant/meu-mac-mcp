@@ -67,4 +67,4 @@ Cada push na `main` gera uma prévia para Apple Silicon e Intel em GitHub Action
 
 ## Créditos
 
-Construído sobre [Footbridge](https://github.com/mrahmadt/footbridge) e [mac-cua](https://github.com/hyprcat/mac-cua), sob Apache 2.0. Consulte [LICENSE](LICENSE), [NOTICE](NOTICE) e [licenças de terceiros](THIRD_PARTY_LICENSES.md).
+Este projeto inclui componentes de terceiros sob Apache 2.0. Consulte [LICENSE](LICENSE), [NOTICE](NOTICE) e [licenças de terceiros](THIRD_PARTY_LICENSES.md).

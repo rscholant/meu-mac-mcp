@@ -12,8 +12,8 @@ public enum ContactsOps {
     static func authorize() throws -> CNContactStore {
         switch CNContactStore.authorizationStatus(for: .contacts) {
         case .authorized: return CNContactStore()
-        case .notDetermined: throw BridgeError("permission_not_requested", "Contacts access has not been granted yet. Grant it in Footbridge → Permissions.")
-        case .denied: throw BridgeError("permission_denied", "Contacts access is denied. Allow Footbridge in System Settings → Privacy & Security → Contacts.")
+        case .notDetermined: throw BridgeError("permission_not_requested", "Contacts access has not been granted yet. Grant it in Meu Mac MCP → Permissions.")
+        case .denied: throw BridgeError("permission_denied", "Contacts access is denied. Allow Meu Mac MCP in System Settings → Privacy & Security → Contacts.")
         case .restricted: throw BridgeError("permission_restricted", "Contacts access is restricted on this Mac.")
         default:
             throw BridgeError("permission_denied", "Contacts access is unavailable.")

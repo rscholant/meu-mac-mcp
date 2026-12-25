@@ -185,11 +185,11 @@ private struct ServiceUnavailableView: View {
     private var explanation: String {
         switch model.engineState {
         case .failed(let reason):
-            "\(reason)\n\nFootbridge retries automatically. Details are in engine.log in the Footbridge application-support folder."
+            "\(reason)\n\nMeu Mac MCP retries automatically. Details are in engine.log in the application-support folder."
         case .starting:
             "Settings appear when the service is ready."
         default:
-            "\(section.title) settings are managed by the Footbridge service. Clients cannot connect while it is off."
+            "\(section.title) settings are managed by the Meu Mac MCP service. Clients cannot connect while it is off."
         }
     }
 }

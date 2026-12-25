@@ -1,12 +1,12 @@
 #!/bin/sh
-# Starts the Footbridge stdio relay that ships inside the Footbridge Mac app.
+# Starts the Meu Mac MCP stdio relay bundled with the Mac app.
 # Hermes portable plugins may only name a bare executable or a path inside the
 # plugin, so this launcher finds the installed app and replaces itself with it.
-for app in "/Applications/Footbridge.app" "$HOME/Applications/Footbridge.app"; do
+for app in "/Applications/Meu Mac MCP.app" "$HOME/Applications/Meu Mac MCP.app"; do
   engine="$app/Contents/Helpers/footbridge-engine"
   if [ -x "$engine" ]; then
     exec "$engine" stdio
   fi
 done
-echo "Footbridge is not installed. Download it from https://github.com/mrahmadt/footbridge/releases/latest and open it." >&2
+echo "Meu Mac MCP is not installed. Download it from https://github.com/rscholant/meu-mac-mcp/releases/latest and open it." >&2
 exit 1

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds a local development copy of Footbridge.
+# Builds a local development copy of Meu Mac MCP.
 #
 # Signing: set FOOTBRIDGE_SIGN_IDENTITY to a code-signing identity (name or SHA-1). If unset, the first
 # "Apple Development" identity in the keychain is used; otherwise the build is ad-hoc signed.
@@ -11,7 +11,7 @@ set -eu
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 NATIVE="$ROOT/Native"
-APP="$NATIVE/.build/Footbridge.app"
+APP="$NATIVE/.build/Meu Mac MCP.app"
 ENTITLEMENTS="$NATIVE/Footbridge.entitlements"
 INSTALL=0
 [ "${1:-}" = "--install" ] && INSTALL=1

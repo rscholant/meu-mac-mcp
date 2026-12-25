@@ -171,7 +171,7 @@ def main():
                 f.write(f"| {name} | {row['version']} | {', '.join(row['licenses'])} | {count} |\n")
     if args.notices:
         with open(args.notices, "w", encoding="utf-8") as f:
-            f.write("Footbridge includes the following third-party software.\n")
+            f.write("Meu Mac MCP includes the following third-party software.\n")
             for row in rows:
                 title = f"{row['module']} {row['version']}" + (f" ({row['location']})" if row["location"] else "")
                 for name, text in row["texts"]:

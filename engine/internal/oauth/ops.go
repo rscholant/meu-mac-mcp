@@ -6,8 +6,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/mrahmadt/footbridge/engine/internal/daemon"
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/daemon"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
 )
 
 // Register wires the server into the engine: HTTP routes, bearer-token
@@ -107,7 +107,7 @@ func (s *Server) pendingViews() []PendingView {
 }
 
 // ClientRemoved deletes every connection and in-flight approval for a
-// deleted Footbridge client.
+// deleted Meu Mac MCP client.
 func (s *Server) ClientRemoved(clientID string) {
 	s.mu.Lock()
 	for id, req := range s.pending {

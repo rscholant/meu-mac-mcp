@@ -1,10 +1,10 @@
 # Permissions and privacy
 
-Footbridge runs entirely on your Mac, in your user account. It has no Footbridge account, server, analytics, crash reporting, or telemetry. Data leaves the Mac only in the ways listed under [Where data goes](#where-data-goes).
+Meu Mac MCP runs entirely on your Mac, in your user account. It has no Meu Mac MCP account, server, analytics, crash reporting, or telemetry. Data leaves the Mac only in the ways listed under [Where data goes](#where-data-goes).
 
 ## macOS permissions
 
-Request permissions in **Settings › Permissions**. Each permission only lets Footbridge reach that data. A client still needs the integration switched on globally and granted to that client. Request only the permissions for integrations you use; the others stay off.
+Request permissions in **Settings › Permissions**. Each permission only lets Meu Mac MCP reach that data. A client still needs the integration switched on globally and granted to that client. Request only the permissions for integrations you use; the others stay off.
 
 | Permission | Needed by | Why |
 |---|---|---|
@@ -22,13 +22,13 @@ Request permissions in **Settings › Permissions**. Each permission only lets F
 | Folder selection | iCloud Drive | For each client, the system folder picker lets you choose iCloud Drive or folders inside it; no broad file-system permission is requested |
 | Local Network | Private-network access and private webhook receivers | Serve clients and deliver webhooks on your local network |
 
-Footbridge does not request Accessibility, Screen Recording, Input Monitoring, Camera, or Microphone. It never controls the mouse or keyboard or reads the screen.
+Meu Mac MCP does not request Accessibility, Screen Recording, Input Monitoring, Camera, or Microphone. It never controls the mouse or keyboard or reads the screen.
 
 **Automation status shows "Not checked"** when the target app isn't running, because macOS can only report Automation access for a running app. Open the app and check again, or request access, which opens the app.
 
-**Local Network status shows "Not requested"** until you choose **Request**, because macOS has no way for an app to read this permission. Footbridge checks it by advertising and looking for its own Bonjour service on this Mac, and doing that before you've answered would show the macOS prompt. Once macOS has your answer, Footbridge checks again each time it starts or you return to it, showing "Checking…" at launch; these checks don't prompt. If you remove Footbridge from the Local Network list in System Settings, the next check shows the prompt again.
+**Local Network status shows "Not requested"** until you choose **Request**, because macOS has no way for an app to read this permission. Meu Mac MCP checks it by advertising and looking for its own Bonjour service on this Mac, and doing that before you've answered would show the macOS prompt. Once macOS has your answer, Meu Mac MCP checks again each time it starts or you return to it, showing "Checking…" at launch; these checks don't prompt. If you remove Meu Mac MCP from the Local Network list in System Settings, the next check shows the prompt again.
 
-**Full Disk Access** can't be requested by an app. Choose **Open System Settings**, then switch Footbridge on under **Privacy & Security › Full Disk Access**. Footbridge uses it only to read the Messages and Mail data listed above. It opens those databases read-only and never writes to any Apple app's database.
+**Full Disk Access** can't be requested by an app. Choose **Open System Settings**, then switch Meu Mac MCP on under **Privacy & Security › Full Disk Access**. Meu Mac MCP uses it only to read the Messages and Mail data listed above. It opens those databases read-only and never writes to any Apple app's database.
 
 Mail and Messages webhooks also monitor local database-directory change notifications, including SQLite write-ahead logs, while there is an enabled, authorized subscription and the encryption key is unlocked. Notifications only prompt a read-only check; they do not contain message payloads or leave the Mac. This adds no macOS permission category. Periodic checks continue if monitoring is unavailable.
 
@@ -37,7 +37,7 @@ Mail and Messages webhooks also monitor local database-directory change notifica
 ## Clients and grants
 
 - Each client has its own key or OAuth sign-in and starts with no integrations.
-- Messages, Mail, Calendar, Reminders, Notes, Contacts, and iCloud Drive have **Off**, **Read Only**, and **Full Access** levels per client. Read Only permits content retrieval, including attachments and webhook deliveries, but refuses changes and app-opening actions. It still exposes the content to the client; it is not a privacy filter. These are Footbridge permissions, separate from macOS privacy permissions.
+- Messages, Mail, Calendar, Reminders, Notes, Contacts, and iCloud Drive have **Off**, **Read Only**, and **Full Access** levels per client. Read Only permits content retrieval, including attachments and webhook deliveries, but refuses changes and app-opening actions. It still exposes the content to the client; it is not a privacy filter. These are Meu Mac MCP permissions, separate from macOS privacy permissions.
 - **Settings › Integrations** turns an integration off for every client, whatever their grants.
 - Grants are checked on every request, for tool lists and calls, low-context discovery and dispatch, interactive-card actions, attachments, and webhook subscriptions and deliveries. A client can't reach a disabled integration by calling a tool name it already knows.
 - **Shortcuts is a broad trust grant.** A shortcut can reach other apps, files, and network services on its own. Turning Mail off doesn't stop a shortcut from using Mail.
@@ -60,7 +60,7 @@ The Location tool doesn't send your position anywhere except the client that ask
 
 Content returned to clients is treated as data. Text from messages, mail, notes, and events is never executed, and interactive cards display it sanitized, without loading remote images or scripts.
 
-## What Footbridge stores
+## What Meu Mac MCP stores
 
 Everything is in `~/Library/Application Support/Footbridge/`, readable only by your user account, plus one Keychain item.
 
@@ -80,4 +80,4 @@ Recent activity appears in **Settings › Activity**. To delete everything, foll
 
 ## Limits
 
-Footbridge has no usage quotas. To protect your Mac, it limits request size, concurrent requests, result size, failed sign-in attempts, and webhook queue size. See [Connecting clients](clients.md#limits) and [Webhooks](webhooks/README.md).
+Meu Mac MCP has no usage quotas. To protect your Mac, it limits request size, concurrent requests, result size, failed sign-in attempts, and webhook queue size. See [Connecting clients](clients.md#limits) and [Webhooks](webhooks/README.md).

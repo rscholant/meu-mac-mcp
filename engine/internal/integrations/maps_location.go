@@ -6,9 +6,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
-	"github.com/mrahmadt/footbridge/engine/internal/native"
-	"github.com/mrahmadt/footbridge/engine/internal/tools"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/native"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/tools"
 )
 
 // mapsCategories are Apple Maps point-of-interest categories. The bridge
@@ -251,7 +251,7 @@ func locationTools(d *Deps) []*tools.Tool {
 			ReadOnly: true,
 		}, func(ctx context.Context, call tools.Call, _ struct{}) (any, error) {
 			if d.CurrentLocation == nil {
-				return nil, &tools.Error{Code: tools.CodeAppNotRunning, Message: "the Footbridge app is not connected, so the location can't be read", Retryable: true}
+				return nil, &tools.Error{Code: tools.CodeAppNotRunning, Message: "the Meu Mac MCP app is not connected, so the location can't be read", Retryable: true}
 			}
 			precision := call.Client.EffectiveLocationPrecision()
 			ctx, cancel := context.WithTimeout(ctx, 30*time.Second)

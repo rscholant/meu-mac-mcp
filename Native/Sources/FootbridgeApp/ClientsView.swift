@@ -17,7 +17,7 @@ struct ClientsSettings: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Text("No clients yet")
                                 .fontWeight(.medium)
-                            Text("Create a client for each app that connects to Footbridge, such as an AI assistant or an automation. Each client gets its own key and only the integrations you choose.")
+                            Text("Create a client for each app that connects to Meu Mac MCP, such as an AI assistant or an automation. Each client gets its own key and only the integrations you choose.")
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -313,7 +313,7 @@ private struct ClientDetail: View {
             } header: {
                 Text("Access")
             } footer: {
-                Text("Keys are shown once, when created or rotated. Footbridge stores only a hash, so a lost key must be rotated. To delete a client, revoke it first.")
+                Text("Keys are shown once, when created or rotated. Meu Mac MCP stores only a hash, so a lost key must be rotated. To delete a client, revoke it first.")
             }
         }
         .formStyle(.grouped)
@@ -344,7 +344,7 @@ private struct ClientDetail: View {
             case .revoke:
                 Text("The key stops working immediately and cannot be restored. Requests already handed to an Apple app finish.")
             case .delete:
-                Text("The client and its settings are removed from Footbridge. This can't be undone.")
+                Text("The client and its settings are removed from Meu Mac MCP. This can't be undone.")
             }
         }
     }
@@ -621,7 +621,7 @@ struct KeyRevealView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(reveal.rotated ? "New key for \(reveal.clientName)" : "Key for \(reveal.clientName)")
                     .font(.title2.weight(.semibold))
-                Text("Copy it now. Footbridge cannot show this key again. \(reveal.rotated ? "The previous key has stopped working." : "")")
+                Text("Copy it now. Meu Mac MCP cannot show this key again. \(reveal.rotated ? "The previous key has stopped working." : "")")
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -691,7 +691,7 @@ struct KeyRevealView: View {
         .alert("ChatGPT uses remote MCP connections", isPresented: $showingChatGPTRequirements) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("ChatGPT cannot connect to this Mac's local stdio server. It requires a reachable HTTPS MCP endpoint or an approved tunnel, plus an eligible ChatGPT workspace and permission to add a custom app. Configure it in ChatGPT; Footbridge does not change ChatGPT settings.")
+            Text("ChatGPT cannot connect to this Mac's local stdio server. It requires a reachable HTTPS MCP endpoint or an approved tunnel, plus an eligible ChatGPT workspace and permission to add a custom app. Configure it in ChatGPT; Meu Mac MCP does not change ChatGPT settings.")
         }
     }
 

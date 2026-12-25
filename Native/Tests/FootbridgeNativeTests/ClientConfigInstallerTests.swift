@@ -4,7 +4,7 @@ import XCTest
 
 final class ClientConfigInstallerTests: XCTestCase {
     private let key = String(repeating: "a", count: 64)
-    private let engine = "/Applications/Footbridge.app/Contents/Helpers/footbridge-engine"
+    private let engine = "/Applications/Meu Mac MCP.app/Contents/Helpers/footbridge-engine"
 
     func testClaudeInstallPreservesSettingsAndBacksUpExistingFile() throws {
         let home = try temporaryHome()

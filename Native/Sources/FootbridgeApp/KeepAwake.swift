@@ -42,7 +42,7 @@ final class KeepAwake {
         if holds, activity == nil {
             activity = ProcessInfo.processInfo.beginActivity(
                 options: .idleSystemSleepDisabled,
-                reason: "Footbridge is keeping this Mac awake so MCP clients can reach it"
+                reason: "Meu Mac MCP is keeping this Mac awake so MCP clients can reach it"
             )
         } else if !holds, let current = activity {
             ProcessInfo.processInfo.endActivity(current)

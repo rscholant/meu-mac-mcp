@@ -1,6 +1,6 @@
 # Mail and Messages webhooks
 
-Footbridge can notify your own HTTPS service when new mail or a new SMS/iMessage arrives on this Mac. Each subscription belongs to one client, covers one integration, and delivers JSON to one destination you approve.
+Meu Mac MCP can notify your own HTTPS service when new mail or a new SMS/iMessage arrives on this Mac. Each subscription belongs to one client, covers one integration, and delivers JSON to one destination you approve.
 
 Webhooks are optional and off until you create a subscription in **Settings → Webhooks**.
 
@@ -35,7 +35,7 @@ The response body is ignored, and only the first 64 KiB is read. Respond with an
 
 `event_id` identifies the message, not the delivery attempt. It stays the same across retries and manual replays and is never reused for a different message. **Delivery is at-least-once:** a receiver can see the same event more than once, for example when it processed a request but the response was lost. Deduplicate on `event_id`.
 
-`occurred_at` is the time recorded by Mail or Messages, or `null` when the source does not provide one. `observed_at` is when Footbridge first saw the message on this Mac. The difference includes the time Apple's services took to sync the message to the Mac, which Footbridge does not control.
+`occurred_at` is the time recorded by Mail or Messages, or `null` when the source does not provide one. `observed_at` is when Meu Mac MCP first saw the message on this Mac. The difference includes the time Apple's services took to sync the message to the Mac, which Meu Mac MCP does not control.
 
 ### Versioning
 
@@ -43,7 +43,7 @@ The response body is ignored, and only the first 64 KiB is read. Respond with an
 
 ## Verifying a request
 
-Each subscription has its own signing secret, shown once when you create or rotate it. The secret looks like `whsec_` followed by base64 of 32 random bytes. The signing scheme is compatible with the open [Standard Webhooks](https://www.standardwebhooks.com/) specification, so its libraries can verify Footbridge requests.
+Each subscription has its own signing secret, shown once when you create or rotate it. The secret looks like `whsec_` followed by base64 of 32 random bytes. The signing scheme is compatible with the open [Standard Webhooks](https://www.standardwebhooks.com/) specification, so its libraries can verify Meu Mac MCP requests.
 
 To verify a request:
 
@@ -70,7 +70,7 @@ Both return `401` for a bad signature or stale timestamp, `400` for invalid JSON
 
 **Rotate secret** creates a new secret immediately. For the next 24 hours each request carries two signatures, one per secret. Configure the receiver with both secrets separated by a space (`FOOTBRIDGE_WEBHOOK_SECRET='whsec_new whsec_old'`) and remove the old one within that window.
 
-Secrets are encrypted at rest with a key held in the macOS Keychain and never appear in logs or diagnostics. Until Footbridge unlocks that key after launch, deliveries wait without using up retry attempts.
+Secrets are encrypted at rest with a key held in the macOS Keychain and never appear in logs or diagnostics. Until Meu Mac MCP unlocks that key after launch, deliveries wait without using up retry attempts.
 
 ## What a payload contains
 
@@ -80,7 +80,7 @@ Subscriptions are **metadata-only by default**. Metadata is personal data too: d
 |---|---|---|
 | `source.integration` | `mail` | `messages` |
 | `source.account_id` | Mail account identifier, or `null` when unavailable | `null` |
-| `source.instance_id` | Random ID for this Footbridge installation | Same |
+| `source.instance_id` | Random ID for this Meu Mac MCP installation | Same |
 | `data.message_id` | Local message ID accepted by `mail_get_messages`, `mail_get_thread` and `mail_get_attachment` | Local message ID |
 | `data.mailbox` | Mailbox path, such as `INBOX` | — |
 | `data.subject` | **Subject line** | — |
@@ -103,9 +103,9 @@ Message text is sent only when you turn on **Include message text** for a subscr
 |---|---|
 | `not_requested` | The subscription is metadata-only. |
 | `available` | `body.text` holds plain text, at most 64,000 characters. `body.truncated` is `true` when the message was longer. |
-| `unavailable` | The subscription asked for text, but none could be read. This happens when Mail has not downloaded the message, the text is stored in a format Footbridge does not read, or the message has only attachments. |
+| `unavailable` | The subscription asked for text, but none could be read. This happens when Mail has not downloaded the message, the text is stored in a format Meu Mac MCP does not read, or the message has only attachments. |
 
-If text is not readable when a message is first seen, Footbridge waits up to 30 seconds for it before delivering with `unavailable`. HTML mail is converted to plain text. Turning the option on or off affects deliveries that have not been sent yet.
+If text is not readable when a message is first seen, Meu Mac MCP waits up to 30 seconds for it before delivering with `unavailable`. HTML mail is converted to plain text. Turning the option on or off affects deliveries that have not been sent yet.
 
 ### Attachments
 
@@ -113,7 +113,7 @@ Payloads never contain attachment contents or file paths. Mail attachments can b
 
 ## Delivery, retries and replay
 
-Footbridge stores each new event and its queued deliveries in a local database, in the same transaction that advances its read position in Mail or Messages. A crash or restart resumes from the last committed position, so an event that was seen is either delivered, retried, or visibly marked failed or cancelled.
+Meu Mac MCP stores each new event and its queued deliveries in a local database, in the same transaction that advances its read position in Mail or Messages. A crash or restart resumes from the last committed position, so an event that was seen is either delivered, retried, or visibly marked failed or cancelled.
 
 | Response | Result |
 |---|---|
@@ -135,31 +135,31 @@ A delivery is in one of these states:
 
 **Settings → Webhooks → Deliveries** lists recent deliveries, including failed ones. **Replay** sends a failed or delivered event again with a new `webhook-id`, the same `event_id`, and a `Footbridge-Replay-Of` header. **Send test** delivers a `webhook.test` event without touching Mail or Messages.
 
-Events and delivery records are kept for 14 days, then deleted. An event still pending delivery is not deleted early. Message bodies are read from the source when a delivery is attempted; they are not stored in Footbridge's queue.
+Events and delivery records are kept for 14 days, then deleted. An event still pending delivery is not deleted early. Message bodies are read from the source when a delivery is attempted; they are not stored in Meu Mac MCP's queue.
 
 ## How new messages are detected
 
-Apple does not provide a public API that announces new mail or messages to other apps. Footbridge reads the Mail and Messages databases **read-only** and checks them for new rows:
+Apple does not provide a public API that announces new mail or messages to other apps. Meu Mac MCP reads the Mail and Messages databases **read-only** and checks them for new rows:
 
 - Filesystem notifications trigger incremental database reads. Notifications are combined in fixed 250 ms windows, so a burst of writes does not start a read for every write and continuous activity does not keep postponing detection.
-- Footbridge watches the database directories, including the SQLite write-ahead logs (`-wal`). It repairs monitoring after a database or directory is replaced and discovers new Mail version directories. Shared-memory-only (`-shm`) notifications and unrelated files do not trigger reads.
+- Meu Mac MCP watches the database directories, including the SQLite write-ahead logs (`-wal`). It repairs monitoring after a database or directory is replaced and discovers new Mail version directories. Shared-memory-only (`-shm`) notifications and unrelated files do not trigger reads.
 - Notifications are hints, not messages. The scanner reads committed rows above its saved position and applies the same receipt filters and deduplication as periodic checks.
 - A lightweight file check still runs every 5 seconds. It scans for new rows when the files change, when an earlier scan has unfinished work, or at least once every 60 seconds. This recovers missed notifications; filesystem monitoring does not remove periodic checks.
 - If monitoring fails, polling continues, Settings shows a warning, and monitoring is retried automatically. Source-read errors still back off up to once a minute, even if more file notifications arrive.
 - Monitoring is active only for enabled, authorized subscriptions while the encryption key is unlocked. Revoking access or removing the last subscription stops it.
-- Detection runs only while you are logged in and Footbridge is open. While the Mac is asleep, nothing is detected or delivered; missed messages are caught up after it wakes. By default, Footbridge prevents idle sleep on a plugged-in Mac while the service runs. You can turn this off in **Settings › Server**.
+- Detection runs only while you are logged in and Meu Mac MCP is open. While the Mac is asleep, nothing is detected or delivered; missed messages are caught up after it wakes. By default, Meu Mac MCP prevents idle sleep on a plugged-in Mac while the service runs. You can turn this off in **Settings › Server**.
 
-This requires **Full Disk Access** for Footbridge. Without it, subscriptions stay idle and Settings shows why.
+This requires **Full Disk Access** for Meu Mac MCP. Without it, subscriptions stay idle and Settings shows why.
 
 What counts as a newly received message:
 
 - **Not messages you send.** Messages marked as sent by you, and Mail from your own account addresses, are skipped. If Mail can't provide account addresses, Mail detection pauses without advancing the checkpoint. Settings shows why, and detection retries automatically.
 - **Not drafts or housekeeping mailboxes.** Mail in mailboxes named Sent, Sent Messages, Sent Items, Sent Mail, Drafts, Draft, Outbox, Trash, Deleted Messages, Deleted Items, Bin, Junk, Junk E-mail, Junk Email or Spam is skipped.
-- **Not history.** Creating the first subscription records the current position; existing mail and messages are not sent. Messages dated more than 6 hours before the newest message already seen, such as a new account syncing its history or an imported mailbox, are skipped as historical. Footbridge does not offer a backfill of older messages in this version.
+- **Not history.** Creating the first subscription records the current position; existing mail and messages are not sent. Messages dated more than 6 hours before the newest message already seen, such as a new account syncing its history or an imported mailbox, are skipped as historical. Meu Mac MCP does not offer a backfill of older messages in this version.
 - **Not deleted messages.** A message deleted before it could be delivered is skipped.
 - **Each message once.** A message seen again, for example after it moves mailbox, keeps its original `event_id` and is not announced twice.
 
-After a restart or wake, messages that arrived while Footbridge was not running are delivered if they arrived within the last 7 days. If a longer gap occurs, or Mail rebuilds its database, Footbridge starts again from the current position and shows the gap (`catch_up_window_exceeded` or `source_reset`) in Settings instead of skipping it silently.
+After a restart or wake, messages that arrived while Meu Mac MCP was not running are delivered if they arrived within the last 7 days. If a longer gap occurs, or Mail rebuilds its database, Meu Mac MCP starts again from the current position and shows the gap (`catch_up_window_exceeded` or `source_reset`) in Settings instead of skipping it silently.
 
 ### Messages prerequisites
 

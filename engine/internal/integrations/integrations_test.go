@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
-	"github.com/mrahmadt/footbridge/engine/internal/native"
-	"github.com/mrahmadt/footbridge/engine/internal/tools"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/native"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/tools"
 )
 
 type bridgeCall struct {
@@ -339,7 +339,7 @@ func TestContactsCreateAndUpdateValidateAndForwardOnlyExplicitFields(t *testing.
 	}
 
 	created, err := h.run(t, "contacts_create", map[string]any{
-		"given_name": "Footbridge Test", "family_name": "Contact",
+		"given_name": "Meu Mac MCP Test", "family_name": "Contact",
 		"emails":   []any{map[string]any{"label": "work", "value": "footbridge-test@example.invalid"}},
 		"group_id": "test-group",
 	})
@@ -354,14 +354,14 @@ func TestContactsCreateAndUpdateValidateAndForwardOnlyExplicitFields(t *testing.
 	}
 
 	_, err = h.run(t, "contacts_update", map[string]any{
-		"contact_id": "test-id", "nickname": "Footbridge", "clear": []string{"department"},
+		"contact_id": "test-id", "nickname": "Meu Mac MCP", "clear": []string{"department"},
 	})
 	if err != nil {
 		t.Fatalf("contacts_update: %v", err)
 	}
 	updateCall := h.bridge.last(t)
 	if updateCall.op != "contacts.update" || updateCall.params["contact_id"] != "test-id" ||
-		updateCall.params["nickname"] != "Footbridge" || updateCall.params["clear"] == nil ||
+		updateCall.params["nickname"] != "Meu Mac MCP" || updateCall.params["clear"] == nil ||
 		updateCall.opts.NonIdempotent != true {
 		t.Fatalf("update call = %#v", updateCall)
 	}
@@ -371,12 +371,12 @@ func TestContactsCreateAndUpdateValidateAndForwardOnlyExplicitFields(t *testing.
 		t.Fatalf("conflicting field update error = %v", err)
 	}
 	if _, err := h.run(t, "contacts_create", map[string]any{
-		"given_name": "Footbridge", "birthday": "--02-29",
+		"given_name": "Meu Mac MCP", "birthday": "--02-29",
 	}); err != nil {
 		t.Fatalf("valid yearless leap-day birthday rejected: %v", err)
 	}
 	if _, err := h.run(t, "contacts_create", map[string]any{
-		"given_name": "Footbridge", "birthday": "--02-30",
+		"given_name": "Meu Mac MCP", "birthday": "--02-30",
 	}); err == nil || !strings.Contains(err.Message, "birthday") {
 		t.Fatalf("invalid birthday error = %v", err)
 	}

@@ -15,10 +15,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
-	"github.com/mrahmadt/footbridge/engine/internal/integrations"
-	"github.com/mrahmadt/footbridge/engine/internal/mcpserver"
-	"github.com/mrahmadt/footbridge/engine/internal/tools"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/integrations"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/mcpserver"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/tools"
 )
 
 const (
@@ -159,7 +159,7 @@ func (d *Daemon) IssueShareLink(ctx context.Context, principal identity.Principa
 		return "", time.Time{}, err
 	}
 	if via != viaRemote {
-		return "", time.Time{}, &tools.Error{Code: tools.CodeUnsupportedFeature, Message: "a share link must be public, but this request did not arrive over Footbridge's public remote address; turn on Remote access in Footbridge and connect through it"}
+		return "", time.Time{}, &tools.Error{Code: tools.CodeUnsupportedFeature, Message: "a share link must be public, but this request did not arrive over Meu Mac MCP's public remote address; turn on Remote access in Meu Mac MCP and connect through it"}
 	}
 	if ttl < time.Minute || ttl > integrations.MaxShareMinutes*time.Minute {
 		return "", time.Time{}, tools.Invalid("expires_in_minutes must be between 1 and %d", integrations.MaxShareMinutes)
@@ -241,7 +241,7 @@ func (d *Daemon) serveShare(w http.ResponseWriter, req *http.Request) {
 	if disposition == "" {
 		disposition = "attachment"
 	}
-	// The public address also serves Footbridge's own pages, so a shared file
+	// The public address also serves Meu Mac MCP's own pages, so a shared file
 	// must never be rendered by a browser: download only, sandboxed, no sniffing.
 	header.Set("Content-Type", file.MIMEType)
 	header.Set("Content-Disposition", disposition)

@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mrahmadt/footbridge/engine/internal/tools"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/tools"
 )
 
 const (

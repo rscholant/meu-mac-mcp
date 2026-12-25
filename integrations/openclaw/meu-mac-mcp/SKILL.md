@@ -1,6 +1,6 @@
 ---
-name: footbridge
-description: Connect OpenClaw to the Footbridge Mac app for SMS/Messages, iCloud Drive, Reminders, Notes, Mail, Calendar, Contacts, Shortcuts, Maps and Weather.
+name: meu-mac-mcp
+description: Connect OpenClaw to the Meu Mac MCP Mac app for SMS/Messages, iCloud Drive, Reminders, Notes, Mail, Calendar, Contacts, Shortcuts, Maps and Weather.
 version: 0.2.0
 metadata:
   openclaw:
@@ -9,34 +9,34 @@ metadata:
     envVars:
       - name: FOOTBRIDGE_API_KEY
         required: true
-        description: API key for one Footbridge client, created in the Footbridge app under Settings > Clients. It is passed to the local relay as an environment variable.
-    homepage: https://github.com/mrahmadt/footbridge
+        description: API key for one Meu Mac MCP client, created in the Meu Mac MCP app under Settings > Clients. It is passed to the local relay as an environment variable.
+    homepage: https://github.com/rscholant/meu-mac-mcp
 ---
 
-# Footbridge
+# Meu Mac MCP
 
-Footbridge is a menu-bar app for macOS that gives MCP clients access to the Apple apps on the Mac: Messages (SMS and iMessage), iCloud Drive, Reminders, Notes, Mail, Calendar, Contacts, Shortcuts, Maps, Location, and Weather. It has 75 tools. This skill connects OpenClaw to it and explains how to use the tools safely.
+Meu Mac MCP is a menu-bar app for macOS that gives MCP clients access to the Apple apps on the Mac: Messages (SMS and iMessage), iCloud Drive, Reminders, Notes, Mail, Calendar, Contacts, Shortcuts, Maps, Location, and Weather. It has 75 tools. This skill connects OpenClaw to it and explains how to use the tools safely.
 
-OpenClaw's Gateway must run on the same Mac as Footbridge, as the same macOS user. Footbridge supports Apple silicon and Intel Macs with macOS 14 or later.
+OpenClaw's Gateway must run on the same Mac as Meu Mac MCP, as the same macOS user. Meu Mac MCP supports Apple silicon and Intel Macs with macOS 14 or later.
 
 ## Set up
 
-1. Install Footbridge from https://github.com/mrahmadt/footbridge/releases/latest (drag it to Applications) and open it. It must keep running.
-2. In Footbridge, open **Settings > Permissions** and allow the macOS permissions for the apps to be used.
+1. Install Meu Mac MCP from https://github.com/rscholant/meu-mac-mcp/releases/latest (drag it to Applications) and open it. It must keep running.
+2. In Meu Mac MCP, open **Settings > Permissions** and allow the macOS permissions for the apps to be used.
 3. In **Settings > Clients**, choose **New Client...**, name it `OpenClaw`, and switch on only the apps OpenClaw may use. Copy the key. It is shown once.
 4. Register the server. The user runs this with their own key; do not ask them to paste the key into chat.
 
    ```bash
-   openclaw mcp add footbridge \
-     --command /Applications/Footbridge.app/Contents/Helpers/footbridge-engine \
+   openclaw mcp add meu-mac-mcp \
+     --command /Applications/Meu Mac MCP.app/Contents/Helpers/footbridge-engine \
      --arg stdio \
      --env FOOTBRIDGE_API_KEY=<the key from step 3>
-   openclaw mcp probe footbridge
+   openclaw mcp probe meu-mac-mcp
    ```
 
    Stop the Gateway first, or pass `--no-probe` while it runs and check in an agent turn instead.
 
-`probe` should list the Footbridge tools. If it reports an error, check that Footbridge is open and that the key belongs to a client with at least one app switched on.
+`probe` should list the Meu Mac MCP tools. If it reports an error, check that Meu Mac MCP is open and that the key belongs to a client with at least one app switched on.
 
 ## Using the tools
 
@@ -49,9 +49,9 @@ OpenClaw's Gateway must run on the same Mac as Footbridge, as the same macOS use
 
 ## Common errors
 
-- `integration_disabled`: the user has not switched that app on for this client. Tell them to enable it in Footbridge **Settings > Clients**.
-- `permission_required`, `full_disk_access_required`, `automation_denied`: a macOS permission is missing. Point them to Footbridge **Settings > Permissions**.
-- `app_unavailable` or a connection error: Footbridge is not running. Ask the user to open it.
+- `integration_disabled`: the user has not switched that app on for this client. Tell them to enable it in Meu Mac MCP **Settings > Clients**.
+- `permission_required`, `full_disk_access_required`, `automation_denied`: a macOS permission is missing. Point them to Meu Mac MCP **Settings > Permissions**.
+- `app_unavailable` or a connection error: Meu Mac MCP is not running. Ask the user to open it.
 - `outcome_unknown` or `timeout` on a write: the change may or may not have happened. Check the app before trying again, and never retry a send automatically.
 - A message marked `accepted_locally` was accepted by Messages, not necessarily delivered. Read the chat later to see delivery status.
 - SMS needs an iPhone with Text Message Forwarding turned on for this Mac. iMessage needs Messages signed in to an Apple Account.

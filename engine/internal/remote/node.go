@@ -22,7 +22,7 @@ import (
 const controlURL = "https://controlplane.tailscale.com"
 
 // providerEnv lists environment variables the embedded provider library would
-// otherwise read to log in unattended or change servers. Footbridge signs in
+// otherwise read to log in unattended or change servers. Meu Mac MCP signs in
 // only through the owner's browser approval.
 var providerEnv = []string{
 	"TS_AUTHKEY", "TS_AUTH_KEY", "TS_CLIENT_SECRET", "TS_CLIENT_ID",

@@ -1,4 +1,4 @@
-// Package tools defines Footbridge's integration tool registry, input
+// Package tools defines Meu Mac MCP's integration tool registry, input
 // validation, structured errors, and authorization-checked execution.
 package tools
 
@@ -15,7 +15,7 @@ import (
 	"sync"
 
 	"github.com/google/jsonschema-go/jsonschema"
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
 )
 
 // MaxResultBytes bounds the serialized size of any tool result.
@@ -48,12 +48,12 @@ func (s Spec) CheckAccess(client identity.Client) error {
 	}
 	if s.ICloudDriveSharing {
 		if s.Integration != identity.ICloudDrive || !client.ICloudDriveShare {
-			return &Error{Code: CodePermissionDenied, Message: "this client is not allowed to share iCloud Drive files publicly; enable Allow sharing in Footbridge Settings > Clients"}
+			return &Error{Code: CodePermissionDenied, Message: "this client is not allowed to share iCloud Drive files publicly; enable Allow sharing in Meu Mac MCP Settings > Clients"}
 		}
 		return nil
 	}
 	if !s.ReadOnly && s.RequiredAccess != identity.AccessReadOnly && client.Access(s.Integration) != identity.AccessFull {
-		return &Error{Code: CodeReadOnly, Message: "this client has Read Only access to " + string(s.Integration) + "; choose Full Access in Footbridge Settings > Clients to allow changes"}
+		return &Error{Code: CodeReadOnly, Message: "this client has Read Only access to " + string(s.Integration) + "; choose Full Access in Meu Mac MCP Settings > Clients to allow changes"}
 	}
 	return nil
 }

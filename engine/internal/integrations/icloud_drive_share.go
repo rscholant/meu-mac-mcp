@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
-	"github.com/mrahmadt/footbridge/engine/internal/tools"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/tools"
 )
 
 const (
@@ -21,7 +21,7 @@ const (
 // ShareLinks issues public, reusable HTTP links to single files.
 type ShareLinks interface {
 	// IssueShareLink returns a public link to itemID for principal's client.
-	// It fails unless the request arrived over Footbridge's public address.
+	// It fails unless the request arrived over Meu Mac MCP's public address.
 	IssueShareLink(ctx context.Context, principal identity.Principal, itemID, name string, ttl time.Duration) (url string, expires time.Time, err error)
 	// RevokeShareLink withdraws a link the same client issued. It reports
 	// whether a live link was found.
@@ -41,7 +41,7 @@ func iCloudDriveShareTools(d *Deps) []*tools.Tool {
 	return []*tools.Tool{
 		tools.New(tools.Spec{
 			Name: "icloud_drive_share_file", Integration: identity.ICloudDrive, Title: "Share iCloud Drive file with a public link",
-			Description:        "Create a public link to one file up to 1 GB that anyone who has the URL can download, any number of times, until it expires. Default expiry is 30 minutes; set expires_in_minutes up to 10080 (7 days). Use it when the user wants to send a file to someone else or hand it to another service. The link works only through Footbridge's public remote address, so this fails if the request did not arrive that way. Needs Allow sharing. The file is served as it is when downloaded, so later edits show up; use icloud_drive_stop_sharing to withdraw the link early. Cloud-only files start downloading and must be requested again after sync completes.",
+			Description:        "Create a public link to one file up to 1 GB that anyone who has the URL can download, any number of times, until it expires. Default expiry is 30 minutes; set expires_in_minutes up to 10080 (7 days). Use it when the user wants to send a file to someone else or hand it to another service. The link works only through Meu Mac MCP's public remote address, so this fails if the request did not arrive that way. Needs Allow sharing. The file is served as it is when downloaded, so later edits show up; use icloud_drive_stop_sharing to withdraw the link early. Cloud-only files start downloading and must be requested again after sync completes.",
 			OpenWorld:          true,
 			ICloudDriveSharing: true,
 		}, func(ctx context.Context, call tools.Call, in iCloudDriveShareInput) (any, error) {
@@ -50,7 +50,7 @@ func iCloudDriveShareTools(d *Deps) []*tools.Tool {
 				return nil, err
 			}
 			if !call.Client.ICloudDriveShare {
-				return nil, &tools.Error{Code: tools.CodePermissionDenied, Message: "this client is not allowed to share iCloud Drive files publicly; turn on Allow sharing for it in Footbridge Settings › Clients"}
+				return nil, &tools.Error{Code: tools.CodePermissionDenied, Message: "this client is not allowed to share iCloud Drive files publicly; turn on Allow sharing for it in Meu Mac MCP Settings › Clients"}
 			}
 			minutes := in.ExpiresInMinutes
 			if minutes == 0 {

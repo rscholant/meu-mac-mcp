@@ -11,10 +11,10 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
-	"github.com/mrahmadt/footbridge/engine/internal/integrations"
-	"github.com/mrahmadt/footbridge/engine/internal/mcpserver"
-	"github.com/mrahmadt/footbridge/engine/internal/tools"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/integrations"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/mcpserver"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/tools"
 )
 
 const (

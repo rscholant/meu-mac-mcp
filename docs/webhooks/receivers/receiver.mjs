@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Minimal Footbridge webhook receiver using only Node.js built-in modules
+// Minimal Meu Mac MCP webhook receiver using only Node.js built-in modules
 // (Node 18 or later).
 //
 //   FOOTBRIDGE_WEBHOOK_SECRET=whsec_... node receiver.mjs [port]
@@ -36,7 +36,7 @@ export function verify(secrets, webhookId, timestamp, body, header, now = Math.f
   });
 }
 
-// Replace with your own processing. Throw to have Footbridge retry.
+// Replace with your own processing. Throw to have Meu Mac MCP retry.
 async function handleEvent(event) {
   const d = event.data;
   console.log(`${event.event_type} ${event.event_id} ${d.subject ?? d.message ?? d.chat_id ?? ""}`);

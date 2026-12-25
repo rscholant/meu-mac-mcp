@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
-	"github.com/mrahmadt/footbridge/engine/internal/seal"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/seal"
 )
 
 // captureOne subscribes to Mail at url, observes one new message, and

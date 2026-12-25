@@ -1,6 +1,6 @@
 # Integrations and tools
 
-Footbridge provides 75 tools across eleven integrations. A client sees and can call only the tools of integrations that are switched on globally in **Settings › Integrations** and granted to that client.
+Meu Mac MCP provides 75 tools across eleven integrations. A client sees and can call only the tools of integrations that are switched on globally in **Settings › Integrations** and granted to that client.
 
 For Messages, Mail, Calendar, Reminders, Notes, Contacts, and iCloud Drive, **Read Only** exposes retrieval tools; **Full Access** also permits supported changes and opening items in their apps. Calling a write tool directly or through an interactive card does not bypass this restriction. iCloud Drive public sharing has its own opt-in grant, independent of file write access.
 
@@ -10,7 +10,7 @@ In the tables below, **Changes data** marks tools that change Apple-app data or 
 
 ## Conventions
 
-- **Icons.** Footbridge shows the installed Apple app's icon when macOS can find it. Services such as iCloud Drive and Location, and apps that aren't installed, use SF Symbols.
+- **Icons.** Meu Mac MCP shows the installed Apple app's icon when macOS can find it. Services such as iCloud Drive and Location, and apps that aren't installed, use SF Symbols.
 - **Dates and times.** Inputs accept RFC 3339 timestamps (`2026-03-14T09:30:00+01:00`), local times without an offset (`2026-03-14T09:30`), or dates (`2026-03-14`). Values without an offset use the Mac's time zone. Outputs use RFC 3339 with an offset.
 - **Pagination.** List and search tools return at most `limit` results (default 50, maximum 200) and a `next_cursor` when more exist. Pass `next_cursor` back as `cursor` with the same filters. A cursor used with different filters is rejected.
 - **Identifiers.** Use the identifiers that tools return, such as `event_id`, `reminder_id`, `note_id`, `message_id`, and `chat_id`. Some change when the underlying item moves, as noted below.
@@ -145,7 +145,7 @@ Requires **Automation** for Notes.
 
 ## Contacts
 
-Requires **Contacts**. Contact creation and updates are available; contacts cannot be deleted through Footbridge.
+Requires **Contacts**. Contact creation and updates are available; contacts cannot be deleted through Meu Mac MCP.
 
 | Tool | What it does |
 |---|---|
@@ -196,7 +196,7 @@ Changes require the client's iCloud Drive level to be **Full Access**. **Read On
 
 List and search results use bounded `limit`/`offset` paging. Recursive search scans at most 10,000 entries and reports `scan_limited` when it stops early; a whole iCloud Drive with more items than that is only partly searched. Text reads default to 100,000 characters and allow up to 500,000; source files are limited to 8 MiB. If an iCloud-only file is not downloaded, a read/download request starts its download and returns `content_unavailable`; retry after sync completes. The tools never edit the contents of an existing file or retrieve file revisions.
 
-Download links are for files too large to return inline. The file is not read into the AI conversation; the client (for example an agent with an HTTP tool, or the user in a browser) fetches the URL directly. A link works for one `GET`, expires after 10 minutes, and works only through the Footbridge address (local, private network, or remote) the client used to request it. When the link is used, Footbridge checks again that the client is active, still allowed iCloud Drive, and still has the file's folder selected. Links are kept in memory only, so restarting Footbridge invalidates them; a transfer must finish within the server's 10-minute write timeout. Unused, expired, or reused links return HTTP 401, which counts toward the failed-attempt limit on network listeners.
+Download links are for files too large to return inline. The file is not read into the AI conversation; the client (for example an agent with an HTTP tool, or the user in a browser) fetches the URL directly. A link works for one `GET`, expires after 10 minutes, and works only through the Meu Mac MCP address (local, private network, or remote) the client used to request it. When the link is used, Meu Mac MCP checks again that the client is active, still allowed iCloud Drive, and still has the file's folder selected. Links are kept in memory only, so restarting Meu Mac MCP invalidates them; a transfer must finish within the server's 10-minute write timeout. Unused, expired, or reused links return HTTP 401, which counts toward the failed-attempt limit on network listeners.
 
 Changes follow these rules:
 
@@ -206,16 +206,16 @@ Changes follow these rules:
 - **Protected items.** A folder you selected for the client, and an app folder such as Pages inside a whole-drive selection, cannot be renamed, moved, copied, or trashed. A package (a `.pages` or `.app` bundle, for example) can be changed as one item but not opened up. A folder can't be moved or copied into itself.
 - **Names.** Names must be 1 to 255 bytes, with no `/` or `:`, no control characters, no leading or trailing space, and no leading `.`.
 - **Copies** are limited to 2 GB and 5,000 items, and a copy of a file that isn't downloaded yet starts the download and returns `content_unavailable`.
-- **Upload links** are for files too large to send inline. The client sends the file with one HTTP `PUT` to the link within 10 minutes, on the same Footbridge address it requested the link from. Footbridge checks the destination when it issues the link and again when the file arrives, accepts up to 100 MB, and handles at most two uploads at once (a third gets HTTP 503 with `Retry-After`). The upload is staged in a private folder inside Footbridge's support directory and moved into iCloud Drive; if it fails, the staged file is deleted. A used, expired, or unknown link returns HTTP 401. Links are kept in memory only, so restarting Footbridge invalidates them.
+- **Upload links** are for files too large to send inline. The client sends the file with one HTTP `PUT` to the link within 10 minutes, on the same Meu Mac MCP address it requested the link from. Meu Mac MCP checks the destination when it issues the link and again when the file arrives, accepts up to 100 MB, and handles at most two uploads at once (a third gets HTTP 503 with `Retry-After`). The upload is staged in a private folder inside Meu Mac MCP's support directory and moved into iCloud Drive; if it fails, the staged file is deleted. A used, expired, or unknown link returns HTTP 401. Links are kept in memory only, so restarting Meu Mac MCP invalidates them.
 
 Public share links are a separate per-client switch, **Allow sharing**, which is off by default and independent of Full Access. It can explicitly permit public links even with Read Only access. With it on, `icloud_drive_share_file` creates a link to one file that anyone who has the URL can open, with no sign-in:
 
 - **It is public.** Treat the URL like the file itself. Anyone it is passed to can download the file as often as they like until it expires, and a download can't be taken back. Use `icloud_drive_stop_sharing` (or turn off Allow sharing for the client, which blocks all of its links on the next request) to stop further downloads.
-- **Expiry is chosen per link.** `expires_in_minutes` is 1 to 10,080 (7 days) and defaults to 30. Share links are saved in Footbridge's support folder, so they survive a restart; only a hash of each link is stored.
+- **Expiry is chosen per link.** `expires_in_minutes` is 1 to 10,080 (7 days) and defaults to 30. Share links are saved in Meu Mac MCP's support folder, so they survive a restart; only a hash of each link is stored.
 - **Remote access is required.** A link is created only when the request arrived over the public remote address, and it is served only on that address. Over the local or private-network address the tool fails with `unsupported_operation`, because the link would not work for anyone else. Turn on **Remote access** in Settings first. If remote access is switched off, shared links stop working until it is back.
 - **Files only, up to 1 GB.** The file is read from iCloud Drive each time it is downloaded, so edits made while the link is live are what recipients get. If the file is moved, renamed, or trashed, the link stops working. A file that isn't downloaded from iCloud yet returns an error until it is.
 - **Served safely.** The file is always sent as a download (never displayed by a browser), with no sniffing, a sandbox policy, and a no-index header. Range requests work, so large downloads can resume.
-- **Limits.** At most 32 active links per client and 256 in total, and at most eight shared downloads at once (others get HTTP 503 with `Retry-After`). A download may take up to an hour, provided the receiver keeps reading: if it stalls for a minute the transfer ends and can be resumed with a range request. Footbridge checks the client, the iCloud Drive grant, Allow sharing, and the client's folders on every download. An invalid, expired, or withdrawn link returns HTTP 401, which counts toward the failed-attempt limit.
+- **Limits.** At most 32 active links per client and 256 in total, and at most eight shared downloads at once (others get HTTP 503 with `Retry-After`). A download may take up to an hour, provided the receiver keeps reading: if it stalls for a minute the transfer ends and can be resumed with a range request. Meu Mac MCP checks the client, the iCloud Drive grant, Allow sharing, and the client's folders on every download. An invalid, expired, or withdrawn link returns HTTP 401, which counts toward the failed-attempt limit.
 - **Your Mac serves the file.** Downloads use this Mac's connection and need it to be awake and online. The remote connection may limit bandwidth.
 
 ## Maps
@@ -239,7 +239,7 @@ No macOS privacy permission is required. Maps uses Apple's MapKit framework, so 
 
 ## Location
 
-Requires **Location Services** for Footbridge. Request it in **Settings › Permissions**; if Location Services is off for the whole Mac, turn it on in **System Settings › Privacy & Security › Location Services**. Location uses Apple's Core Location framework. macOS gives Location Services access to the Footbridge app itself and not to the helper processes it starts, so the app reads each location when a client asks; the engine checks the client's grant first. Grant Location only to clients you trust with your position.
+Requires **Location Services** for Meu Mac MCP. Request it in **Settings › Permissions**; if Location Services is off for the whole Mac, turn it on in **System Settings › Privacy & Security › Location Services**. Location uses Apple's Core Location framework. macOS gives Location Services access to the Meu Mac MCP app itself and not to the helper processes it starts, so the app reads each location when a client asks; the engine checks the client's grant first. Grant Location only to clients you trust with your position.
 
 Each client gets **Precise** location by default. To give a client only the area the Mac is in, set **Location precision** to **Approximate** in **Settings › Clients**, either when you create the client or in its details; the change applies to its next request. Approximate uses Core Location's reduced accuracy, the same location an app gets when you turn off Precise Location for it: accurate to about 5 km, possibly up to 20 minutes old, and without altitude. Each result's `precision` field says which one the client got. The engine refuses to return a result that doesn't match the client's setting, or an approximate result that claims an accuracy finer than 1 km.
 
@@ -253,9 +253,9 @@ A Mac usually finds its position from nearby Wi-Fi networks, so accuracy is ofte
 
 No macOS privacy permission is required, but Weather needs the **Footbridge Weather** shortcut. In **Settings › Integrations**, the Weather row shows whether the shortcut is in your Shortcuts library; **Add Shortcut…** creates it, signs it on this Mac, and opens it in Shortcuts, where you click **Add Shortcut**. Until then, the tools return `source_unavailable`. Don't rename or edit the shortcut. If more than one shortcut is named Footbridge Weather, the tools return `ambiguous_identifier` until you delete the extra ones.
 
-The shortcut uses the Shortcuts app's own weather actions, so each Mac fetches its own weather from Apple, and Footbridge doesn't use a weather service account or API key. Footbridge runs the shortcut with the `shortcuts` command built into macOS. The city, state, and country a client sends go to Apple to find the place and its weather. Weather doesn't use the Mac's location and doesn't need the Location grant.
+The shortcut uses the Shortcuts app's own weather actions, so each Mac fetches its own weather from Apple, and Meu Mac MCP doesn't use a weather service account or API key. Meu Mac MCP runs the shortcut with the `shortcuts` command built into macOS. The city, state, and country a client sends go to Apple to find the place and its weather. Weather doesn't use the Mac's location and doesn't need the Location grant.
 
-After you add the shortcut, Footbridge automatically runs current, daily, and hourly weather once for Cupertino, California. Shortcuts may ask you to allow each action; choose **Always Allow** to save that action's approval. These sample place details are sent to Apple. The Weather row shows setup progress and lets you retry if a run fails.
+After you add the shortcut, Meu Mac MCP automatically runs current, daily, and hourly weather once for Cupertino, California. Shortcuts may ask you to allow each action; choose **Always Allow** to save that action's approval. These sample place details are sent to Apple. The Weather row shows setup progress and lets you retry if a run fails.
 
 | Tool | Changes data | What it does |
 |---|---|---|

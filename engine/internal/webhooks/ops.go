@@ -9,9 +9,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/mrahmadt/footbridge/engine/internal/daemon"
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
-	"github.com/mrahmadt/footbridge/engine/internal/seal"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/daemon"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/seal"
 )
 
 const (
@@ -182,7 +182,7 @@ func toControl(err error) error {
 		return &daemon.ControlError{Code: "invalid", Message: de.Message}
 	}
 	if errors.Is(err, seal.ErrLocked) {
-		return &daemon.ControlError{Code: "locked", Message: "secrets are locked; reopen Footbridge to unlock them"}
+		return &daemon.ControlError{Code: "locked", Message: "secrets are locked; reopen Meu Mac MCP to unlock them"}
 	}
 	return err
 }
@@ -505,7 +505,7 @@ func (s *Service) opTest(_ context.Context, raw json.RawMessage) (any, error) {
 		return nil, daemon.Invalid("the client may not currently receive %s data", sub.Integration)
 	}
 	now := s.now()
-	data, _ := json.Marshal(TestData{Message: "Test delivery from Footbridge."})
+	data, _ := json.Marshal(TestData{Message: "Test delivery from Meu Mac MCP."})
 	detail, _ := json.Marshal(eventDetail{OccurredAt: &now, Data: data})
 	id := newID(now)
 	sealed, err := s.sealer.Seal(detail, eventPurpose(id))

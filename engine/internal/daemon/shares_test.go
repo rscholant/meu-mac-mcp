@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mrahmadt/footbridge/engine/internal/integrations"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/integrations"
 )
 
 type shareFixture struct {

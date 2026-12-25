@@ -125,7 +125,7 @@ struct WebhooksSettings: View {
     }
 
     private var emptyText: String {
-        "Footbridge can tell your own service when new mail or a new SMS or iMessage arrives on this Mac. Existing mail and messages are not sent."
+        "Meu Mac MCP can tell your own service when new mail or a new SMS or iMessage arrives on this Mac. Existing mail and messages are not sent."
     }
 
     private var sortedSubscriptions: [WebhookSubscription] {
@@ -214,7 +214,7 @@ private struct DetectionSection: View {
         } header: {
             Text("Detection")
         } footer: {
-            Text("Footbridge checks the Mail and Messages databases read-only every few seconds while you are logged in and it is open. Messages need Text Message Forwarding on your iPhone for SMS. Nothing is detected while the Mac is asleep; messages are caught up after it wakes.")
+            Text("Meu Mac MCP checks the Mail and Messages databases read-only every few seconds while you are logged in and it is open. Messages need Text Message Forwarding on your iPhone for SMS. Nothing is detected while the Mac is asleep; messages are caught up after it wakes.")
         }
     }
 
@@ -290,7 +290,7 @@ private struct DetectionRow: View {
     }
 
     private func counts(_ status: WebhookSourceStatus) -> String {
-        var parts = ["\(status.captured.formatted()) captured since Footbridge started"]
+        var parts = ["\(status.captured.formatted()) captured since Meu Mac MCP started"]
         for (key, count) in status.skipped.sorted(by: { $0.key < $1.key }) where count > 0 {
             parts.append("\(count.formatted()) skipped: \(WebhookText.skip(key))")
         }
@@ -349,7 +349,7 @@ private struct SubscriptionDetail: View {
                         .foregroundStyle(Palette.oxideOrange)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    TextField("URL", text: $url, prompt: Text("https://example.com/hooks/footbridge"))
+                    TextField("URL", text: $url, prompt: Text("https://example.com/hooks/meu-mac-mcp"))
                         .font(.system(.body, design: .monospaced))
                         .disableAutocorrection(true)
                         .onSubmit(commitDestination)
@@ -420,7 +420,7 @@ private struct SubscriptionDetail: View {
             } header: {
                 Text("Secret")
             } footer: {
-                Text("The secret is shown once, when the subscription is created or its secret is rotated. Footbridge keeps it encrypted with a key in your Keychain.")
+                Text("The secret is shown once, when the subscription is created or its secret is rotated. Meu Mac MCP keeps it encrypted with a key in your Keychain.")
             }
         }
         .formStyle(.grouped)
@@ -830,7 +830,7 @@ private struct NewSubscriptionForm: View {
             }
 
             Section {
-                TextField("URL", text: $url, prompt: Text("https://example.com/hooks/footbridge"))
+                TextField("URL", text: $url, prompt: Text("https://example.com/hooks/meu-mac-mcp"))
                     .font(.system(.body, design: .monospaced))
                     .disableAutocorrection(true)
                 Toggle("Allow private-network destination", isOn: $approvePrivate)
@@ -967,9 +967,9 @@ struct WebhookSecretRevealView: View {
 
     private var explanation: String {
         if let until = reveal.previousValidUntil {
-            return "Copy it now; Footbridge cannot show it again. Requests carry signatures from both the new and previous secrets until \(until.formatted(date: .abbreviated, time: .shortened)). Configure your receiver with both, separated by a space, then remove the old one."
+            return "Copy it now; Meu Mac MCP cannot show it again. Requests carry signatures from both the new and previous secrets until \(until.formatted(date: .abbreviated, time: .shortened)). Configure your receiver with both, separated by a space, then remove the old one."
         }
-        return "Copy it now; Footbridge cannot show it again. Give it to your receiver so it can verify that requests come from this Mac."
+        return "Copy it now; Meu Mac MCP cannot show it again. Give it to your receiver so it can verify that requests come from this Mac."
     }
 }
 
@@ -1014,11 +1014,11 @@ enum WebhookText {
         case "source_unavailable":
             source == .mail ? "Mail has not been set up on this Mac." : "Messages has no history on this Mac yet."
         case "unsupported_schema":
-            "This version of \(source.title) stores data in a format Footbridge does not read yet. Nothing is being detected."
+            "This version of \(source.title) stores data in a format Meu Mac MCP does not read yet. Nothing is being detected."
         case "timeout":
             "The last check timed out."
         case "automation_denied":
-            "Footbridge is not allowed to control \(source.title)."
+            "Meu Mac MCP is not allowed to control \(source.title)."
         case "app_unavailable":
             "\(source.title) did not respond."
         default:
@@ -1028,13 +1028,13 @@ enum WebhookText {
 
     static func warning(_ warning: String) -> String {
         if warning.hasPrefix("file_monitor_unavailable") {
-            return "File monitoring is unavailable. Footbridge is checking for changes every 5 seconds and will retry monitoring automatically."
+            return "File monitoring is unavailable. Meu Mac MCP is checking for changes every 5 seconds and will retry monitoring automatically."
         }
         if warning.hasPrefix("own_addresses_unavailable") {
             let reason = warning.hasSuffix("automation_denied")
-                ? "Footbridge is not allowed to control Mail"
+                ? "Meu Mac MCP is not allowed to control Mail"
                 : "Mail did not provide them"
-            return "Mail detection is paused because your account addresses could not be read (\(reason)). Footbridge will retry without advancing past these messages."
+            return "Mail detection is paused because your account addresses could not be read (\(reason)). Meu Mac MCP will retry without advancing past these messages."
         }
         return AppModel.sentence(warning)
     }
@@ -1053,7 +1053,7 @@ enum WebhookText {
 
     static func gap(_ reason: String, source: WebhookSource) -> String {
         switch reason {
-        case "catch_up_window_exceeded": "Footbridge was not running for more than 7 days; messages from that time were not sent."
+        case "catch_up_window_exceeded": "Meu Mac MCP was not running for more than 7 days; messages from that time were not sent."
         case "source_reset": "\(source.title) rebuilt its database; detection restarted from the newest message."
         default: reason
         }

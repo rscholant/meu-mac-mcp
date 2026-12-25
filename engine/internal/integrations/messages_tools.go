@@ -6,9 +6,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
-	"github.com/mrahmadt/footbridge/engine/internal/native"
-	"github.com/mrahmadt/footbridge/engine/internal/tools"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/native"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/tools"
 )
 
 type messagesChatsInput struct {
@@ -77,7 +77,7 @@ func messagesTools(d *Deps) []*tools.Tool {
 	return []*tools.Tool{
 		tools.New(tools.Spec{
 			Name: "messages_search_chats", Integration: identity.Messages, Title: "Search chats",
-			Description: "Find Messages conversations by name, participant, service, or recent activity, most recently active first. Requires Full Disk Access for Footbridge.",
+			Description: "Find Messages conversations by name, participant, service, or recent activity, most recently active first. Requires Full Disk Access for Meu Mac MCP.",
 			ReadOnly:    true, Idempotent: true, Enums: services,
 		}, func(ctx context.Context, call tools.Call, in messagesChatsInput) (any, error) {
 			if err := boundAll(map[string]string{"query": in.Query, "participant": in.Participant}, 256); err != nil {

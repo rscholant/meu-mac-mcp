@@ -139,12 +139,12 @@ public enum WeatherOps {
         switch try installedShortcutCount() {
         case 0:
             throw BridgeError("source_unavailable",
-                              "the \(shortcutName) shortcut is not installed; the owner can add it in Footbridge Settings › Integrations")
+                              "the \(shortcutName) shortcut is not installed; the owner can add it in Meu Mac MCP Settings › Integrations")
         case 1:
             break
         default:
             throw BridgeError("ambiguous_identifier",
-                              "more than one shortcut is named \(shortcutName); the owner should keep only the one Footbridge added")
+                              "more than one shortcut is named \(shortcutName); the owner should keep only the one Meu Mac MCP added")
         }
 
         let fm = FileManager.default
@@ -188,7 +188,7 @@ public enum WeatherOps {
 
     static func unexpectedOutput() -> BridgeError {
         BridgeError("unsupported_format",
-                    "the \(shortcutName) shortcut returned a result this version doesn't recognize; the owner can delete it in Shortcuts and add it again in Footbridge Settings › Integrations")
+                    "the \(shortcutName) shortcut returned a result this version doesn't recognize; the owner can delete it in Shortcuts and add it again in Meu Mac MCP Settings › Integrations")
     }
 
     /// Maps the shortcut's error text to a structured error. The text is localized,

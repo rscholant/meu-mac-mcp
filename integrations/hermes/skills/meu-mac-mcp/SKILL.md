@@ -1,22 +1,22 @@
 ---
-name: footbridge
+name: meu-mac-mcp
 description: Use Apple Messages, Notes, Reminders, iCloud Drive and more on a Mac
 version: 0.2.0
-author: The Footbridge Authors
+author: The Meu Mac MCP Authors
 license: Apache-2.0
 platforms: [macos]
 metadata:
   tags: "macos, apple, messages, sms, icloud-drive, reminders, notes, mail, calendar, contacts, maps"
 required_environment_variables:
   - name: FOOTBRIDGE_API_KEY
-    prompt: Footbridge API key
-    help: "In the Footbridge app, open Settings > Clients, create a client, and copy its key (shown once)"
-    required_for: all Footbridge tools
+    prompt: Meu Mac MCP API key
+    help: "In the Meu Mac MCP app, open Settings > Clients, create a client, and copy its key (shown once)"
+    required_for: all Meu Mac MCP tools
 ---
 
-# Footbridge
+# Meu Mac MCP
 
-Footbridge is a Mac menu-bar app that exposes the Apple apps on this Mac as MCP tools. This plugin connects Hermes to it.
+Meu Mac MCP is a Mac menu-bar app that exposes the Apple apps on this Mac as MCP tools. This plugin connects Hermes to it.
 
 ## When to Use
 
@@ -49,9 +49,9 @@ Every tool's full input schema comes from the MCP tool list. Check it instead of
 
 ## Pitfalls
 
-- `integration_disabled` means the user has not switched that app on for this client in Footbridge. Tell them which app to enable in **Settings > Clients**. Do not try another route.
-- `permission_required`, `full_disk_access_required`, and `automation_denied` mean a macOS permission is missing. Point the user to Footbridge **Settings > Permissions**.
-- `app_unavailable` or a connection error means the Footbridge app is not running. Ask the user to open it.
+- `integration_disabled` means the user has not switched that app on for this client in Meu Mac MCP. Tell them which app to enable in **Settings > Clients**. Do not try another route.
+- `permission_required`, `full_disk_access_required`, and `automation_denied` mean a macOS permission is missing. Point the user to Meu Mac MCP **Settings > Permissions**.
+- `app_unavailable` or a connection error means the Meu Mac MCP app is not running. Ask the user to open it.
 - `outcome_unknown` and `timeout` on a write mean the change may or may not have happened. Check the app's state before trying again. Never retry a send automatically.
 - `accepted_locally` for a message means Messages accepted it, not that it was delivered. Read the chat later to see delivery status.
 - SMS needs an iPhone with Text Message Forwarding turned on for this Mac. iMessage needs Messages signed in to an Apple Account.

@@ -23,11 +23,11 @@ import (
 	"tailscale.com/feature/buildfeatures"
 	"tailscale.com/ipn"
 
-	"github.com/mrahmadt/footbridge/engine/internal/daemon"
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
-	"github.com/mrahmadt/footbridge/engine/internal/native"
-	"github.com/mrahmadt/footbridge/engine/internal/oauth"
-	"github.com/mrahmadt/footbridge/engine/internal/seal"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/daemon"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/native"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/oauth"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/seal"
 )
 
 func TestMain(m *testing.M) {
@@ -35,7 +35,7 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
-const testDomain = "footbridge.example-tailnet.ts.net"
+const testDomain = "meu-mac-mcp.example-tailnet.ts.net"
 
 type emptyBridge struct{}
 
@@ -366,7 +366,7 @@ func TestOffByDefault(t *testing.T) {
 	if status.State != StateOff || status.Enabled || status.AutoStart || status.SignedIn || status.HasIdentity {
 		t.Fatalf("unexpected default status %+v", status)
 	}
-	if status.Hostname != "footbridge" {
+	if status.Hostname != "meu-mac-mcp" {
 		t.Fatalf("hostname %q", status.Hostname)
 	}
 	if h.p.latest() != nil {
@@ -417,7 +417,7 @@ func TestSignInFlowPublishesEndpoint(t *testing.T) {
 	if !status.SignedIn {
 		t.Fatal("sign-in was not recorded")
 	}
-	if n := h.p.latest(); n.opts.Hostname != "footbridge" || n.opts.Dir != filepath.Join(h.dir, "remote", "node") {
+	if n := h.p.latest(); n.opts.Hostname != "meu-mac-mcp" || n.opts.Dir != filepath.Join(h.dir, "remote", "node") {
 		t.Fatalf("node options %+v", n.opts)
 	}
 }

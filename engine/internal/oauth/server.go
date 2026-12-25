@@ -1,6 +1,6 @@
 // Package oauth implements the engine's OAuth 2.1 authorization server for
 // MCP HTTP clients. Every new connection is approved by the Mac owner in the
-// Footbridge app and is bound to one Footbridge client, so OAuth access tokens
+// Meu Mac MCP app and is bound to one Meu Mac MCP client, so OAuth access tokens
 // carry exactly the same integration grants as that client's API key.
 package oauth
 
@@ -25,8 +25,8 @@ import (
 	"github.com/zitadel/oidc/v3/pkg/oidc"
 	"github.com/zitadel/oidc/v3/pkg/op"
 
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
-	"github.com/mrahmadt/footbridge/engine/internal/mcpserver"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/mcpserver"
 )
 
 const (

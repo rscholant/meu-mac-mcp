@@ -75,6 +75,6 @@ Compor salva como rascunho por padrão. Enviar imediatamente é uma opção; env
 
 ## Como isso orienta o MCP gratuito
 
-O gateway criado neste projeto unifica dois backends abertos numa entrada MCP: Footbridge para ferramentas nativas de apps Apple, mapas e localização; `mac-cua` para Computer Use. O catálogo de Macuse aqui tem 69 ferramentas tipadas e 14 de Computer Use; a base `mac-cua` tem 9 ferramentas de Computer Use. Portanto, o número de ferramentas do Footbridge não significa equivalência funcional: busca, filtros, anexos, confirmações, leitura/escrita por app e detalhes de UI ainda precisam ser comparados e cobertos individualmente.
+O gateway criado neste projeto unifica dois backends abertos numa entrada MCP: Meu Mac MCP para ferramentas nativas de apps Apple, mapas e localização; `mac-cua` para Computer Use. O catálogo de Macuse aqui tem 69 ferramentas tipadas e 14 de Computer Use; a base `mac-cua` tem 9 ferramentas de Computer Use. Portanto, o número de ferramentas do Meu Mac MCP não significa equivalência funcional: busca, filtros, anexos, confirmações, leitura/escrita por app e detalhes de UI ainda precisam ser comparados e cobertos individualmente.
 
 Não copiei binário nem código do Macuse. O inventário acima vem das descrições do catálogo MCP disponível nesta sessão. Os backends escolhidos são projetos públicos Apache-2.0, com seus avisos mantidos no checkout. O login OAuth e a listagem de calendários pelo gateway local foram validados com Calendar Read Only.

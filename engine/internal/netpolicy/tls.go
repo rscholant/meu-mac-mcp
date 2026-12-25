@@ -55,7 +55,7 @@ func EnsureSelfSigned(dir string, hosts []string, now time.Time) (Certificate, e
 	}
 	template := &x509.Certificate{
 		SerialNumber:          serial,
-		Subject:               pkix.Name{CommonName: "Footbridge private network"},
+		Subject:               pkix.Name{CommonName: "Meu Mac MCP private network"},
 		NotBefore:             now.Add(-time.Hour),
 		NotAfter:              now.Add(certValidity),
 		KeyUsage:              x509.KeyUsageDigitalSignature,

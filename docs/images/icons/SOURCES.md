@@ -2,9 +2,9 @@
 
 These Apple app and service icons were downloaded unmodified from Wikimedia
 Commons on December 11, 2026. Each linked file page classifies its artwork as
-public domain. They identify the integrations supported by Footbridge; Apple
+public domain. They identify the integrations supported by Meu Mac MCP; Apple
 names and marks remain the property of Apple Inc. Their use does not imply
-Apple's endorsement of Footbridge.
+Apple's endorsement of Meu Mac MCP.
 
 | Local file | Source |
 |---|---|
@@ -19,7 +19,7 @@ Apple's endorsement of Footbridge.
 | `shortcuts.png` | [Shortcuts (iOS 26) app icon.png](https://commons.wikimedia.org/wiki/File:Shortcuts_(iOS_26)_app_icon.png) |
 | `weather.png` | [Weather (iOS).png](https://commons.wikimedia.org/wiki/File:Weather_(iOS).png) |
 
-`location.svg` is the existing Footbridge illustration for Location, a system
+`location.svg` is the existing Meu Mac MCP illustration for Location, a system
 service rather than a standalone Apple app. The iCloud logo represents iCloud
 Drive. The source set mixes iOS and macOS artwork and is not a uniform set of
 current macOS icons.

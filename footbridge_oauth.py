@@ -1,4 +1,4 @@
-"""Local OAuth login and token renewal for the Footbridge MCP endpoint."""
+"""Local OAuth login and token renewal for the Meu Mac MCP MCP endpoint."""
 
 import base64
 import contextlib
@@ -20,7 +20,7 @@ import httpx
 import mac_keychain
 
 
-RUNTIME = Path.home() / "Library/Application Support/Footbridge/runtime.json"
+RUNTIME = Path.home() / "Library/Application Support/Meu Mac MCP/runtime.json"
 STORE = Path.home() / "Library/Application Support/Meu Mac MCP"
 REDIRECT = "http://127.0.0.1:39282/callback"
 
@@ -29,7 +29,7 @@ def local_origin(url: str) -> str:
     parsed = urlsplit(url)
     if (parsed.scheme != "http" or parsed.hostname not in ("127.0.0.1", "::1")
             or parsed.username or parsed.password or parsed.query or parsed.fragment or not parsed.port):
-        raise ValueError("O endpoint do Footbridge precisa ser HTTP em loopback.")
+        raise ValueError("O endpoint do Meu Mac MCP precisa ser HTTP em loopback.")
     return f"{parsed.scheme}://{parsed.netloc}"
 
 
@@ -37,7 +37,7 @@ def endpoint() -> str:
     url = json.loads(RUNTIME.read_text())["local_url"]
     local_origin(url)
     if urlsplit(url).path != "/mcp":
-        raise ValueError("Endpoint MCP inválido no runtime do Footbridge.")
+        raise ValueError("Endpoint MCP inválido no runtime do Meu Mac MCP.")
     return url
 
 
@@ -91,7 +91,7 @@ def metadata(client: httpx.Client, url: str) -> dict:
         target = urlsplit(data[key])
         if (f"{target.scheme}://{target.netloc}" != origin or target.username or target.password
                 or target.query or target.fragment):
-            raise ValueError("O servidor OAuth anunciou um endpoint fora do Footbridge local.")
+            raise ValueError("O servidor OAuth anunciou um endpoint fora do Meu Mac MCP local.")
     return data
 
 
@@ -100,7 +100,7 @@ def token_data(response: httpx.Response) -> dict:
     data = response.json()
     if (data.get("token_type", "").lower() != "bearer" or not data.get("access_token")
             or not data.get("refresh_token") or not isinstance(data.get("expires_in"), int)):
-        raise ValueError("O Footbridge não retornou tokens renováveis válidos.")
+        raise ValueError("O Meu Mac MCP não retornou tokens renováveis válidos.")
     data["expires_at"] = time.time() + data["expires_in"]
     return data
 
@@ -114,7 +114,7 @@ def access_token(url: str) -> str:
         except FileNotFoundError as exc:
             raise RuntimeError("Faça login com footbridge_oauth.py antes de conectar o gateway.") from exc
         if data["endpoint"] != url:
-            raise RuntimeError("O endpoint do Footbridge mudou. Faça login novamente.")
+            raise RuntimeError("O endpoint do Meu Mac MCP mudou. Faça login novamente.")
         tokens = data["tokens"]
         if tokens["expires_at"] <= time.time() + 60:
             with httpx.Client(timeout=15, trust_env=False, follow_redirects=False) as client:
@@ -136,7 +136,7 @@ class FootbridgeAuth(httpx.Auth):
         import asyncio
 
         if local_origin(str(request.url)) != local_origin(self.url):
-            raise ValueError("Recusado envio de token fora do Footbridge local.")
+            raise ValueError("Recusado envio de token fora do Meu Mac MCP local.")
         request.headers["Authorization"] = "Bearer " + await asyncio.to_thread(access_token, self.url)
         yield request
 
@@ -200,5 +200,5 @@ if __name__ == "__main__":
     try:
         login()
     except (OSError, ValueError, KeyError, RuntimeError, httpx.HTTPError) as exc:
-        print(f"Login não concluído ({type(exc).__name__}). Confira se o Footbridge está aberto.", file=sys.stderr)
+        print(f"Login não concluído ({type(exc).__name__}). Confira se o Meu Mac MCP está aberto.", file=sys.stderr)
         raise SystemExit(1) from None

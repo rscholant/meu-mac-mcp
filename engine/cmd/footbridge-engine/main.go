@@ -1,7 +1,7 @@
-// Command footbridge-engine is the Footbridge MCP engine.
+// Command footbridge-engine is the Meu Mac MCP MCP engine.
 //
 //	footbridge-engine serve --support-dir DIR --bridge PATH
-//	    Runs the engine for the Footbridge app. The parent process controls it
+//	    Runs the engine for the Meu Mac MCP app. The parent process controls it
 //	    over stdin/stdout with newline-delimited JSON; closing stdin stops it.
 //
 //	footbridge-engine stdio [--endpoint URL]
@@ -24,13 +24,13 @@ import (
 	"path/filepath"
 	"syscall"
 
-	"github.com/mrahmadt/footbridge/engine/internal/apps"
-	"github.com/mrahmadt/footbridge/engine/internal/daemon"
-	"github.com/mrahmadt/footbridge/engine/internal/mcpserver"
-	"github.com/mrahmadt/footbridge/engine/internal/native"
-	"github.com/mrahmadt/footbridge/engine/internal/oauth"
-	"github.com/mrahmadt/footbridge/engine/internal/remote"
-	"github.com/mrahmadt/footbridge/engine/internal/webhooks"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/apps"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/daemon"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/mcpserver"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/native"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/oauth"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/remote"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/webhooks"
 )
 
 // version is set at build time with -ldflags "-X main.version=...".
@@ -69,7 +69,7 @@ func defaultSupportDir() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(home, "Library", "Application Support", "Footbridge"), nil
+	return filepath.Join(home, "Library", "Application Support", "Meu Mac MCP"), nil
 }
 
 func runServe(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.Writer) error {

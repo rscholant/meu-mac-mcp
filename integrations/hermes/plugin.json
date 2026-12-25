@@ -1,14 +1,14 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "footbridge",
+  "name": "meu-mac-mcp",
   "version": "0.2.0",
-  "description": "Connect Hermes to the Footbridge Mac app: SMS/Messages, iCloud Drive, Reminders, Notes, Mail, Calendar, Contacts, Shortcuts, Maps, Location and Weather, with per-client access control.",
+  "description": "Connect Hermes to the Meu Mac MCP app: SMS/Messages, iCloud Drive, Reminders, Notes, Mail, Calendar, Contacts, Shortcuts, Maps, Location and Weather, with per-client access control.",
   "author": {
-    "name": "The Footbridge Authors",
-    "url": "https://github.com/mrahmadt/footbridge"
+    "name": "Rafael Scholant",
+    "url": "https://github.com/rscholant/meu-mac-mcp"
   },
-  "homepage": "https://github.com/mrahmadt/footbridge",
-  "repository": "https://github.com/mrahmadt/footbridge/tree/main/integrations/hermes",
+  "homepage": "https://github.com/rscholant/meu-mac-mcp",
+  "repository": "https://github.com/rscholant/meu-mac-mcp/tree/main/integrations/hermes",
   "license": "Apache-2.0",
   "keywords": [
     "macos",

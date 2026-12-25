@@ -16,13 +16,13 @@ enum SealKeyStore {
         var errorDescription: String? {
             switch self {
             case .keychain(errSecUserCanceled), .keychain(errSecAuthFailed):
-                "Footbridge was not allowed to read its key from the Keychain. Webhooks stay paused until access is allowed."
+                "Meu Mac MCP was not allowed to read its key from the Keychain. Webhooks stay paused until access is allowed."
             case .keychain(errSecInteractionNotAllowed):
                 "The login Keychain is locked. Webhooks stay paused until it is unlocked."
             case .keychain(let status):
-                "The Keychain could not provide Footbridge's key (\(SecCopyErrorMessageString(status, nil) as String? ?? "error \(status)")). Webhooks stay paused."
+                "The Keychain could not provide Meu Mac MCP's key (\(SecCopyErrorMessageString(status, nil) as String? ?? "error \(status)")). Webhooks stay paused."
             case .malformed:
-                "The Footbridge key in the Keychain is damaged. Webhooks stay paused. Delete the \"Footbridge\" item named engine-seal-key in Keychain Access, then delete and recreate your webhook subscriptions."
+                "The Meu Mac MCP key in the Keychain is damaged. Webhooks stay paused. Delete the \"Meu Mac MCP\" item named engine-seal-key in Keychain Access, then delete and recreate your webhook subscriptions."
             }
         }
     }
@@ -42,7 +42,7 @@ enum SealKeyStore {
             kSecClass: kSecClassGenericPassword,
             kSecAttrService: service,
             kSecAttrAccount: account,
-            kSecAttrLabel: "Footbridge secret storage key",
+            kSecAttrLabel: "Meu Mac MCP secret storage key",
             kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
             kSecAttrSynchronizable: false,
             kSecValueData: bytes,

@@ -81,7 +81,7 @@ final class ReleaseUpdates: NSObject, ObservableObject, SPUUpdaterDelegate, SPUS
     func updater(_ updater: SPUUpdater, willInstallUpdateOnQuit item: SUAppcastItem,
                  immediateInstallationBlock: @escaping () -> Void) -> Bool {
         availableTag = item.displayVersionString
-        message = "Version \(item.displayVersionString) is ready to install when Footbridge quits."
+        message = "Version \(item.displayVersionString) is ready to install when Meu Mac MCP quits."
         return false // Keep Sparkle's normal on-quit installation and reminders.
     }
 
@@ -146,12 +146,12 @@ final class ReleaseUpdates: NSObject, ObservableObject, SPUUpdaterDelegate, SPUS
                 struct Release: Decodable { let tag_name: String }
                 let tag = try JSONDecoder().decode(Release.self, from: data).tag_name
                 guard let newer = isNewer(tag) else {
-                    message = "The latest release tag isn’t a version Footbridge can compare."
+                    message = "The latest release tag isn’t a version Meu Mac MCP can compare."
                     return
                 }
                 availableTag = newer ? tag : nil
                 defaults.set(tag, forKey: "updates.latestTag")
-                message = newer ? nil : "Footbridge is up to date."
+                message = newer ? nil : "Meu Mac MCP is up to date."
             case 404:
                 availableTag = nil
                 defaults.removeObject(forKey: "updates.latestTag")
@@ -186,7 +186,7 @@ final class ReleaseUpdates: NSObject, ObservableObject, SPUUpdaterDelegate, SPUS
         let url = URL(string: "https://api.github.com/repos/rscholant/meu-mac-mcp/releases/latest")!
         var request = URLRequest(url: url, timeoutInterval: 20)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        request.setValue("Footbridge", forHTTPHeaderField: "User-Agent")
+        request.setValue("Meu Mac MCP", forHTTPHeaderField: "User-Agent")
         let config = URLSessionConfiguration.ephemeral
         config.httpShouldSetCookies = false
         config.urlCredentialStorage = nil

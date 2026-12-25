@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
-	"github.com/mrahmadt/footbridge/engine/internal/native"
-	"github.com/mrahmadt/footbridge/engine/internal/tools"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/native"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/tools"
 )
 
 type reminderLocation struct {
@@ -244,7 +244,7 @@ func remindersTools(d *Deps) []*tools.Tool {
 				"list":                  snap.List,
 				"reminder_count":        snap.ReminderCount,
 				"incomplete_count":      snap.IncompleteCount,
-				"consequence":           fmt.Sprintf("Deleting this list permanently deletes it and %d reminder(s), %d of them incomplete. Footbridge cannot undo this.", snap.ReminderCount, snap.IncompleteCount),
+				"consequence":           fmt.Sprintf("Deleting this list permanently deletes it and %d reminder(s), %d of them incomplete. Meu Mac MCP cannot undo this.", snap.ReminderCount, snap.IncompleteCount),
 				"confirmation_token":    signConfirmation(key, "reminders_delete_list", call.Principal.ClientID, in.ListID, snap.Fingerprint, expires),
 				"expires_at":            expires.UTC().Format(time.RFC3339),
 			}, nil

@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
-	"github.com/mrahmadt/footbridge/engine/internal/native"
-	"github.com/mrahmadt/footbridge/engine/internal/tools"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/native"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/tools"
 )
 
 // Deps are the collaborators shared by all integration tools.
@@ -33,7 +33,7 @@ type Deps struct {
 	UploadLinks UploadLinks
 	// ShareLinks issues public iCloud Drive share links; nil disables them.
 	ShareLinks ShareLinks
-	// CurrentLocation asks the Footbridge app for one location fix at the
+	// CurrentLocation asks the Meu Mac MCP app for one location fix at the
 	// given precision, because Location Services authorizes the app and not
 	// its helper processes. Nil means no app is available.
 	CurrentLocation func(ctx context.Context, precision identity.LocationPrecision) (map[string]json.RawMessage, error)

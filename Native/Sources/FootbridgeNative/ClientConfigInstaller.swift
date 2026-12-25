@@ -54,7 +54,7 @@ public enum MCPClientConfigInstallError: LocalizedError, Equatable {
         case .serverNameConflict:
             "The client already has a different server named footbridge. Rename or remove that entry before connecting."
         case .couldNotProtectFile:
-            "Footbridge could not install a private configuration file. The previous configuration was left unchanged."
+            "Meu Mac MCP could not install a private configuration file. The previous configuration was left unchanged."
         }
     }
 }

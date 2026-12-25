@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds a universal Footbridge release DMG for Apple silicon and Intel.
+# Builds a universal Meu Mac MCP release DMG for Apple silicon and Intel.
 #
 #   Scripts/build-release.sh [--unsigned | --skip-notarize | --notarize-app-with-xcode]
 #
@@ -75,11 +75,11 @@ SUFFIX=""
 [ "$DMG_NOTARY" = 0 ] && SUFFIX="-DMG-NOT-NOTARIZED"
 [ "$APP_NOTARY" = none ] && SUFFIX="-NOT-NOTARIZED"
 [ "$UNSIGNED" = 1 ] && SUFFIX="-UNSIGNED"
-DMG_NAME="Footbridge-$VERSION-universal$SUFFIX.dmg"
+DMG_NAME="Meu-Mac-MCP-$VERSION-universal$SUFFIX.dmg"
 
 rm -rf "$WORK"
 mkdir -p "$WORK" "$DIST"
-APP="$WORK/stage/Footbridge.app"
+APP="$WORK/stage/Meu Mac MCP.app"
 
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Helpers" "$APP/Contents/Resources"
 for arch in arm64 x86_64; do
@@ -120,10 +120,10 @@ for helper in footbridge-native-bridge footbridge-engine; do
 done
 cp "$NATIVE/AppInfo.plist" "$APP/Contents/Info.plist"
 SPARKLE_TOOLS="$NATIVE/.build/artifacts/native/Sparkle/bin"
-RELEASES="https://github.com/mrahmadt/footbridge/releases"
+RELEASES="https://github.com/rscholant/meu-mac-mcp/releases"
 if [ "$DMG_NOTARY" = 1 ]; then
     PUBLIC_KEY=$("$SPARKLE_TOOLS/generate_keys" --account "$BUNDLE_ID" -p) \
-        || fail "create the Footbridge Sparkle signing key before packaging a public release (see CONTRIBUTING.md)"
+        || fail "create the Meu Mac MCP Sparkle signing key before packaging a public release (see CONTRIBUTING.md)"
     [ -n "$PUBLIC_KEY" ] || fail "could not read the public update signing key"
     plutil -insert SUPublicEDKey -string "$PUBLIC_KEY" "$APP/Contents/Info.plist"
     plutil -insert SUFeedURL -string "$RELEASES/latest/download/appcast.xml" "$APP/Contents/Info.plist"
@@ -190,12 +190,12 @@ signing_summary() {
 }
 
 notarize_app_with_xcode() {
-    echo "==> Notarizing Footbridge.app with the Apple account signed in to Xcode"
+    echo "==> Notarizing Meu Mac MCP.app with the Apple account signed in to Xcode"
     team=$(codesign -dv "$APP" 2>&1 | sed -n 's/^TeamIdentifier=//p')
     [ -n "$team" ] && [ "$team" != "not set" ] || fail "cannot read the app's signing team"
-    archive="$WORK/Footbridge.xcarchive"
+    archive="$WORK/Meu-Mac-MCP.xcarchive"
     mkdir -p "$archive/Products/Applications" "$archive/dSYMs"
-    ditto "$APP" "$archive/Products/Applications/Footbridge.app"
+    ditto "$APP" "$archive/Products/Applications/Meu Mac MCP.app"
     python3 - "$archive/Info.plist" "$WORK/export-options.plist" "$BUNDLE_ID" "$VERSION" "$BUILD" "$team" <<'PY'
 import datetime, plistlib, sys
 archive_info, export_options, bundle_id, version, build, team = sys.argv[1:]
@@ -203,10 +203,10 @@ with open(archive_info, "wb") as f:
     plistlib.dump({
         "ArchiveVersion": 2,
         "CreationDate": datetime.datetime.now(),
-        "Name": "Footbridge",
-        "SchemeName": "Footbridge",
+        "Name": "Meu Mac MCP",
+        "SchemeName": "Meu Mac MCP",
         "ApplicationProperties": {
-            "ApplicationPath": "Applications/Footbridge.app",
+            "ApplicationPath": "Applications/Meu Mac MCP.app",
             "Architectures": ["arm64", "x86_64"],
             "CFBundleIdentifier": bundle_id,
             "CFBundleShortVersionString": version,
@@ -243,7 +243,7 @@ PY
     done
 
     rm -rf "$APP"
-    ditto "$WORK/xcode-notarized/Footbridge.app" "$APP"
+    ditto "$WORK/xcode-notarized/Meu Mac MCP.app" "$APP"
     signing_summary "$APP" > "$WORK/signing-after.txt"
     diff -u "$WORK/signing-before.txt" "$WORK/signing-after.txt" >&2 \
         || fail "Xcode changed the signing identifiers or entitlements"
@@ -253,8 +253,8 @@ PY
 
 # Staple the app itself so it passes Gatekeeper offline after it is copied out of the DMG.
 if [ "$APP_NOTARY" = notarytool ]; then
-    ditto -c -k --keepParent "$APP" "$WORK/Footbridge.zip"
-    notarize "$WORK/Footbridge.zip"
+    ditto -c -k --keepParent "$APP" "$WORK/Meu-Mac-MCP.zip"
+    notarize "$WORK/Meu-Mac-MCP.zip"
     xcrun stapler staple "$APP"
     xcrun stapler validate "$APP"
 elif [ "$APP_NOTARY" = xcode ]; then
@@ -267,7 +267,7 @@ fi
 echo "==> Creating disk image"
 ln -s /Applications "$WORK/stage/Applications"
 rm -f "$DIST/$DMG_NAME"
-hdiutil create -volname "Footbridge $VERSION" -srcfolder "$WORK/stage" -fs HFS+ \
+hdiutil create -volname "Meu Mac MCP $VERSION" -srcfolder "$WORK/stage" -fs HFS+ \
     -format UDZO -imagekey zlib-level=9 -ov "$DIST/$DMG_NAME" >/dev/null
 
 if [ "$UNSIGNED" = 0 ]; then

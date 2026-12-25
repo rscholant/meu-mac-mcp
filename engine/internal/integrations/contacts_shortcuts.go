@@ -6,9 +6,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
-	"github.com/mrahmadt/footbridge/engine/internal/native"
-	"github.com/mrahmadt/footbridge/engine/internal/tools"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/native"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/tools"
 )
 
 type contactsSearchInput struct {
@@ -289,7 +289,7 @@ type shortcutsRunInput struct {
 	TimeoutSeconds *int   `json:"timeout_seconds,omitempty" jsonschema:"Maximum seconds to wait for the shortcut (1-300, default 60)."`
 }
 
-const shortcutsTrust = " Shortcuts can perform actions in any app, file, or network service the shortcut itself uses; Footbridge's per-app permissions do not restrict what a shortcut does."
+const shortcutsTrust = " Shortcuts can perform actions in any app, file, or network service the shortcut itself uses; Meu Mac MCP's per-app permissions do not restrict what a shortcut does."
 
 func (r shortcutRef) params() (map[string]any, error) {
 	if r.ShortcutID == "" && r.Name == "" {

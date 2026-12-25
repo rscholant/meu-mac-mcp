@@ -1,14 +1,14 @@
 #!/bin/sh
-# Packs the footbridge-engine stdio relay from a built Footbridge.app into an
+# Packs the footbridge-engine stdio relay from a built Meu Mac MCP.app into an
 # MCP Bundle (.mcpb) for MCP directories and MCPB-aware clients.
 #
-# Usage: Scripts/package-mcpb.sh /path/to/Footbridge.app [output-dir]
+# Usage: Scripts/package-mcpb.sh "/path/to/Meu Mac MCP.app" [output-dir]
 #
 # Pass the signed, notarized app from a release build so the bundled relay keeps
 # its Developer ID signature. Needs Node.js (npx) to run @anthropic-ai/mcpb.
 set -eu
 
-app="${1:?usage: package-mcpb.sh /path/to/Footbridge.app [output-dir]}"
+app="${1:?usage: package-mcpb.sh "/path/to/Meu Mac MCP.app" [output-dir]}"
 out="${2:-dist}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 engine="$app/Contents/Helpers/footbridge-engine"
@@ -32,6 +32,6 @@ case "$architectures" in
     arm64 | x86_64) architecture="$architectures" ;;
     *) echo "unsupported relay architectures: $architectures" >&2; exit 1 ;;
 esac
-bundle="$out/footbridge-$version-darwin-$architecture.mcpb"
+bundle="$out/meu-mac-mcp-$version-darwin-$architecture.mcpb"
 npx -y @anthropic-ai/mcpb@2.1.2 pack "$stage" "$bundle"
 shasum -a 256 "$bundle"

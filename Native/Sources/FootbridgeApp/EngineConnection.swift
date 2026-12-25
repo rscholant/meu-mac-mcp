@@ -6,9 +6,9 @@ struct EngineError: LocalizedError, Equatable {
 
     var errorDescription: String? { message }
 
-    static let notRunning = EngineError(code: "not_running", message: "The Footbridge service is not running.")
-    static let stopped = EngineError(code: "stopped", message: "The Footbridge service stopped before it answered.")
-    static let malformed = EngineError(code: "malformed", message: "The Footbridge service sent an unreadable reply.")
+    static let notRunning = EngineError(code: "not_running", message: "The Meu Mac MCP service is not running.")
+    static let stopped = EngineError(code: "stopped", message: "The Meu Mac MCP service stopped before it answered.")
+    static let malformed = EngineError(code: "malformed", message: "The Meu Mac MCP service sent an unreadable reply.")
 }
 
 enum EngineState: Equatable {
@@ -151,7 +151,7 @@ final class EngineConnection {
     private func launch() {
         guard FileManager.default.isExecutableFile(atPath: executableURL.path),
               FileManager.default.isExecutableFile(atPath: bridgeURL.path) else {
-            state = .failed("The bundled engine is missing. Reinstall Footbridge.")
+            state = .failed("The bundled engine is missing. Reinstall Meu Mac MCP.")
             wantsRunning = false
             return
         }
@@ -217,7 +217,7 @@ final class EngineConnection {
                 let hello = try await call("hello", as: Hello.self)
                 guard generation == current else { return }
                 guard hello.controlProtocol == 1 else {
-                    state = .failed("This engine version is not compatible with the app. Reinstall Footbridge.")
+                    state = .failed("This engine version is not compatible with the app. Reinstall Meu Mac MCP.")
                     await stop()
                     return
                 }

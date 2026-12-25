@@ -12,9 +12,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
-	"github.com/mrahmadt/footbridge/engine/internal/native"
-	"github.com/mrahmadt/footbridge/engine/internal/tools"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/native"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/tools"
 )
 
 type mailMailboxesInput struct {
@@ -52,7 +52,7 @@ type mailOutgoing struct {
 	Bcc             []string `json:"bcc,omitempty" jsonschema:"Bcc addresses."`
 	Body            string   `json:"body,omitempty" jsonschema:"Plain-text body. For replies and forwards it is placed above the quoted original."`
 	Sender          string   `json:"sender,omitempty" jsonschema:"Sending address of one of the Mail accounts; defaults to Mail's choice."`
-	AttachmentPaths []string `json:"attachment_paths,omitempty" jsonschema:"Absolute paths of files to attach. Files must be inside a folder the Mac owner approved in Footbridge settings."`
+	AttachmentPaths []string "json:\"attachment_paths,omitempty\" jsonschema:\"Absolute paths of files to attach. Files must be inside a folder the Mac owner approved in Meu Mac MCP settings.\""
 	SendImmediately bool     `json:"send_immediately,omitempty" jsonschema:"Send now instead of saving a draft. Default false: the message is saved to Drafts for review."`
 	OpenWindow      bool     `json:"open_window,omitempty" jsonschema:"Also open the message in a Mail compose window on the Mac."`
 }
@@ -546,7 +546,7 @@ func (d *Deps) attachmentPaths(paths []string) ([]string, error) {
 		return &tools.Error{Code: tools.CodeAttachmentForbidden, Message: reason}
 	}
 	if len(roots) == 0 {
-		return nil, denied("no attachment folders are approved; the Mac owner can add one in Footbridge settings")
+		return nil, denied("no attachment folders are approved; the Mac owner can add one in Meu Mac MCP settings")
 	}
 	out := make([]string, 0, len(paths))
 	for _, path := range paths {

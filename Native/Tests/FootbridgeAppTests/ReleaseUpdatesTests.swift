@@ -23,7 +23,7 @@ final class ReleaseUpdatesTests: XCTestCase {
         newer.setAutomatic(false)
         await newer.check()
         XCTAssertEqual(newer.availableReleaseURL?.absoluteString,
-                       "https://github.com/mrahmadt/footbridge/releases/tag/v0.10.0")
+                       "https://github.com/rscholant/meu-mac-mcp/releases/tag/v0.10.0")
         let relaunched = ReleaseUpdates(version: "0.9.9", defaults: defaults) { throw URLError(.notConnectedToInternet) }
         XCTAssertEqual(relaunched.availableTag, "v0.10.0")
         await relaunched.check()
@@ -37,7 +37,7 @@ final class ReleaseUpdatesTests: XCTestCase {
             XCTAssertNil(upgraded.availableTag)
             await upgraded.check()
             XCTAssertNil(upgraded.availableReleaseURL)
-            XCTAssertEqual(upgraded.message, "Footbridge is up to date.")
+            XCTAssertEqual(upgraded.message, "Meu Mac MCP is up to date.")
         }
     }
 
@@ -49,7 +49,7 @@ final class ReleaseUpdatesTests: XCTestCase {
             await updates.check()
             XCTAssertNil(updates.availableTag)
             XCTAssertNotNil(updates.message)
-            XCTAssertNotEqual(updates.message, "Footbridge is up to date.")
+            XCTAssertNotEqual(updates.message, "Meu Mac MCP is up to date.")
             if code == 404 { XCTAssertEqual(updates.message, "No public release is available to check.") }
         }
     }

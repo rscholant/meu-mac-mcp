@@ -10,7 +10,7 @@ import (
 
 	"tailscale.com/ipn"
 
-	"github.com/mrahmadt/footbridge/engine/internal/seal"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/seal"
 )
 
 const statePurpose = "remote-state"

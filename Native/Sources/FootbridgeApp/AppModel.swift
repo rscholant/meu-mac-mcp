@@ -357,7 +357,7 @@ final class AppModel: ObservableObject {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         if !pasteboard.setString(text, forType: .string) {
-            errorMessage = "Footbridge could not copy to the clipboard."
+            errorMessage = "Meu Mac MCP could not copy to the clipboard."
         }
     }
 
@@ -533,7 +533,7 @@ final class AppModel: ObservableObject {
         } catch let error as EngineError where error == .stopped || error == .notRunning {
             return
         } catch {
-            sealError = "Footbridge could not unlock its stored secrets: \(Self.sentence(error.localizedDescription))"
+            sealError = "Meu Mac MCP could not unlock its stored secrets: \(Self.sentence(error.localizedDescription))"
         }
     }
 
@@ -825,7 +825,7 @@ final class AppModel: ObservableObject {
             self.settings = try await engine.call("settings.get", as: EngineSettings.self)
             self.status = try await engine.call("status", as: EngineStatus.self)
             if result.wasSignedIn, !result.loggedOut {
-                self.errorMessage = "Footbridge deleted this Mac's remote access identity but could not sign it out of Tailscale. Remove the device in the Tailscale admin console."
+                self.errorMessage = "Meu Mac MCP deleted this Mac's remote access identity but could not sign it out of Tailscale. Remove the device in the Tailscale admin console."
             }
         }
     }
@@ -972,9 +972,9 @@ private enum SupportDirectoryError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unavailable:
-            "Footbridge could not create its private application-support folder."
+            "Meu Mac MCP could not create its private application-support folder."
         case .notPrivate:
-            "Footbridge's application-support folder is readable by other users. Restrict its permissions, then restart Footbridge."
+            "Meu Mac MCP's application-support folder is readable by other users. Restrict its permissions, then restart Meu Mac MCP."
         }
     }
 }

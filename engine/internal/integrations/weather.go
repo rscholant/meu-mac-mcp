@@ -5,15 +5,15 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
-	"github.com/mrahmadt/footbridge/engine/internal/native"
-	"github.com/mrahmadt/footbridge/engine/internal/tools"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/native"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/tools"
 )
 
 // Weather runs the owner's "Footbridge Weather" shortcut, so each Mac fetches
 // its own weather through the Shortcuts weather actions.
 const (
-	weatherNote = " Uses the Footbridge Weather shortcut, which the owner adds in Footbridge Settings. " +
+	weatherNote = " Uses the Footbridge Weather shortcut, which the owner adds in Meu Mac MCP Settings. " +
 		"The city and country are sent to Apple to find the place and its weather. " +
 		"Measurements use the units and number format set on the Mac, and times use the Mac's time zone."
 	weatherShortcutSeconds = 60

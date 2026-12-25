@@ -78,7 +78,7 @@ public enum Scripting {
         let code = errorNumber(stderr)
         switch code {
         case -1743:
-            return BridgeError("automation_denied", "Footbridge is not allowed to control \(app). Allow it in System Settings → Privacy & Security → Automation.")
+            return BridgeError("automation_denied", "Meu Mac MCP is not allowed to control \(app). Allow it in System Settings → Privacy & Security → Automation.")
         case -600, -609, -10810:
             return BridgeError("app_unavailable", "\(app) is not available")
         case -1728, -1719:

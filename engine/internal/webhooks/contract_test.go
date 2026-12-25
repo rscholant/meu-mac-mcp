@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mrahmadt/footbridge/engine/internal/identity"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/identity"
 )
 
 // The public webhook contract lives in docs/webhooks. These tests keep its

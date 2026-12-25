@@ -74,7 +74,7 @@ func defaultConfig() Config {
 		LocalPort:         DefaultLocalPort,
 		AttachmentFolders: []string{},
 		Network:           NetworkConfig{Port: DefaultNetworkPort, Allowlist: []string{}, TLSMode: TLSSelfSigned, Hostnames: []string{}},
-		Remote:            RemoteConfig{Hostname: "footbridge"},
+		Remote:            RemoteConfig{Hostname: "meu-mac-mcp"},
 	}
 }
 

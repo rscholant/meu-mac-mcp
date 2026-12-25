@@ -1,6 +1,6 @@
 # Connecting clients
 
-A **client** is one app or device that connects to Footbridge, such as an AI assistant, an IDE, or an automation. Create a separate client for each so you can see its activity and revoke it on its own.
+A **client** is one app or device that connects to Meu Mac MCP, such as an AI assistant, an IDE, or an automation. Create a separate client for each so you can see its activity and revoke it on its own.
 
 ## Create a client
 
@@ -8,11 +8,11 @@ A **client** is one app or device that connects to Footbridge, such as an AI ass
 2. Enter a name that tells you which app or device holds the key.
 3. Select the integrations this client may use. Nothing is selected by default.
 4. Choose **Create Client**.
-5. Copy the key and one of the generated configurations, or choose **Connect in…** for a supported local client. **The key is shown only once.** Footbridge stores only a hash of it, so a lost key must be rotated.
+5. Copy the key and one of the generated configurations, or choose **Connect in…** for a supported local client. **The key is shown only once.** Meu Mac MCP stores only a hash of it, so a lost key must be rotated.
 
 **Connect in…** can add the local stdio server to Claude Desktop, Visual Studio Code's Copilot global configuration, or Cursor's user configuration. It preserves unrelated settings, refuses a conflicting server entry, backs up an existing file before changing it, and restricts the resulting configuration file to the current macOS user. The API key is stored in that client configuration so the client can authenticate; protect the file like a credential. Restart the client after setup.
 
-ChatGPT does not read a local stdio configuration. It connects only to a public HTTPS endpoint, such as the address from [public remote access](remote-access.md), or to an approved tunnel, and it cannot send an API key: use OAuth sign-in. Its own plan and workspace permissions decide who may add a custom MCP server and whether tools that change data are available. Set that up in ChatGPT itself; Footbridge does not change ChatGPT settings. A public URL is not authentication, and remote access remains off until you explicitly enable and configure it.
+ChatGPT does not read a local stdio configuration. It connects only to a public HTTPS endpoint, such as the address from [public remote access](remote-access.md), or to an approved tunnel, and it cannot send an API key: use OAuth sign-in. Its own plan and workspace permissions decide who may add a custom MCP server and whether tools that change data are available. Set that up in ChatGPT itself; Meu Mac MCP does not change ChatGPT settings. A public URL is not authentication, and remote access remains off until you explicitly enable and configure it.
 
 You can still copy either generated configuration and merge it manually into another client's settings.
 
@@ -35,7 +35,7 @@ The generated configuration looks like this:
 {
   "mcpServers": {
     "footbridge": {
-      "command": "/Applications/Footbridge.app/Contents/Helpers/footbridge-engine",
+      "command": "/Applications/Meu Mac MCP.app/Contents/Helpers/footbridge-engine",
       "args": ["stdio"],
       "env": {
         "FOOTBRIDGE_API_KEY": "<the client's key>"
@@ -45,7 +45,7 @@ The generated configuration looks like this:
 }
 ```
 
-`footbridge-engine stdio` is a small relay. It forwards the client's messages to the Footbridge app's local server with the key from `FOOTBRIDGE_API_KEY`; it has no access of its own. The Footbridge app must be running. If it isn't, each request returns an error that says to open the app. The relay refuses to start without a key and only connects to the app on this Mac.
+`footbridge-engine stdio` is a small relay. It forwards the client's messages to the Meu Mac MCP app's local server with the key from `FOOTBRIDGE_API_KEY`; it has no access of its own. The Meu Mac MCP app must be running. If it isn't, each request returns an error that says to open the app. The relay refuses to start without a key and only connects to the app on this Mac.
 
 Some clients store `env` values in plain text in their own configuration files. Protect those files like any other credential, and rotate the key if one is exposed.
 
@@ -67,7 +67,7 @@ Some clients store `env` values in plain text in their own configuration files. 
 
 The default address is `http://127.0.0.1:39281/mcp`. **Settings › Server** shows the current address and lets you change the port. Field names such as `type`, `url`, and `headers` vary between clients; use the names your client documents.
 
-The server rejects requests whose `Host` header isn't one of its own addresses, and browser requests whose `Origin` differs from the server's own address. This protects against DNS rebinding and cross-site requests. Web pages on other sites can't call Footbridge.
+The server rejects requests whose `Host` header isn't one of its own addresses, and browser requests whose `Origin` differs from the server's own address. This protects against DNS rebinding and cross-site requests. Web pages on other sites can't call Meu Mac MCP.
 
 ### OAuth sign-in
 
@@ -78,20 +78,20 @@ HTTP clients that support MCP authorization can sign in through the browser inst
 To connect from another device, open **Settings › Server › Private network**:
 
 1. Turn on **Allow connections from other devices**.
-2. Choose the address Footbridge listens on. It never listens on every interface.
+2. Choose the address Meu Mac MCP listens on. It never listens on every interface.
 3. Choose the encryption:
-   - **HTTPS with a Footbridge certificate:** a self-signed certificate. Compare the fingerprint shown in Settings the first time a client connects, or trust the certificate on that device.
+   - **HTTPS with a Meu Mac MCP certificate:** a self-signed certificate. Compare the fingerprint shown in Settings the first time a client connects, or trust the certificate on that device.
    - **HTTPS with my certificate:** a certificate and key you provide.
    - **None; my network path is already encrypted:** plain HTTP, only for an interface that belongs to an encrypted VPN such as WireGuard.
 4. Under **Allowed devices**, enter IPv4 or IPv6 addresses or CIDR ranges, one per line. Other devices are refused before authentication.
 5. Optionally, add the hostnames clients will use, such as `mac.lan`.
 6. Choose **Apply** and copy the address shown.
 
-The allowlist adds to authentication; every request still needs a key or sign-in. A VLAN or other network isolation must be set up on your router or switch. Footbridge can't create or verify it.
+The allowlist adds to authentication; every request still needs a key or sign-in. A VLAN or other network isolation must be set up on your router or switch. Meu Mac MCP can't create or verify it.
 
 ## Interactive results (MCP Apps)
 
-Clients that support the [MCP Apps extension](https://modelcontextprotocol.io/extensions/apps/overview) can show Mail, Calendar, Notes, and Reminders results as interactive cards. Cards run in the client's sandbox, use only resources bundled in Footbridge, load no remote scripts, images, or fonts, and display message and note content as sanitized data. Every action a card takes is a normal tool call with the same permission checks.
+Clients that support the [MCP Apps extension](https://modelcontextprotocol.io/extensions/apps/overview) can show Mail, Calendar, Notes, and Reminders results as interactive cards. Cards run in the client's sandbox, use only resources bundled in Meu Mac MCP, load no remote scripts, images, or fonts, and display message and note content as sanitized data. Every action a card takes is a normal tool call with the same permission checks.
 
 - **Settings › Clients › Default for clients › Show interactive results** sets the default.
 - Each client's **Interactive results** setting can be **Use default**, **On**, or **Off**. Clients set to On or Off keep that choice when the default changes.
@@ -111,15 +111,14 @@ Turn it on per client under **Results › Low-context mode**.
 
 ## Packages for other platforms
 
-The repository carries listing files for MCP directories and agent platforms. They contain no new behavior: each one starts the same `footbridge-engine stdio` relay and needs the Footbridge app installed and running. These packages are not part of the tested-clients list below.
+Optional packages for other MCP clients contain no new behavior: each one starts the same `footbridge-engine stdio` relay and needs the Meu Mac MCP app installed and running. These packages are not part of the tested-clients list below.
 
 | File | Used by |
 |---|---|
-| `server.json` | The official MCP Registry. It points to the MCP Bundle attached to the release |
-| `integrations/mcpb/manifest.json` | The MCP Bundle (`.mcpb`). `Scripts/package-mcpb.sh /path/to/Footbridge.app` packs the relay from a release build |
+| `integrations/mcpb/manifest.json` | The MCP Bundle (`.mcpb`). `Scripts/package-mcpb.sh "/path/to/Meu Mac MCP.app"` packs the relay from a release build |
 | `gemini-extension.json` | Gemini CLI extensions |
 | `integrations/hermes/` | A Hermes Agent plugin: the relay plus a skill for using the tools safely |
-| `integrations/openclaw/footbridge/` | An OpenClaw skill that registers the relay with `openclaw mcp add` |
+| `integrations/openclaw/meu-mac-mcp/` | An OpenClaw skill that registers the relay with `openclaw mcp add` |
 | `llms-install.md` | Setup steps for an agent that installs MCP servers from a README |
 
 ## Managing access

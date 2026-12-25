@@ -36,7 +36,7 @@ type clientRecord struct {
 }
 
 // grantRecord is an approved connection: one OAuth client acting as one
-// Footbridge client for one protected resource.
+// Meu Mac MCP client for one protected resource.
 type grantRecord struct {
 	ID                 string    `json:"id"`
 	OAuthClientID      string    `json:"oauth_client_id"`

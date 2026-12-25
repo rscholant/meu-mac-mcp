@@ -1,6 +1,6 @@
 # Security policy
 
-Footbridge gives software access to personal data on your Mac, so security reports are welcome and taken seriously.
+Meu Mac MCP gives software access to personal data on your Mac, so security reports are welcome and taken seriously.
 
 ## Reporting a vulnerability
 
@@ -8,7 +8,7 @@ Please report vulnerabilities privately through GitHub's **Report a vulnerabilit
 
 Include:
 
-- The Footbridge version and your macOS version.
+- The Meu Mac MCP version and your macOS version.
 - What an attacker can do, and what they need to start: for example, a client key, access to the local network, or only the public address.
 - Steps to reproduce, using test data. Don't send real messages, mail, credentials, or keys.
 
@@ -16,7 +16,7 @@ You'll get an acknowledgement within 7 days. Once a problem is confirmed, a fix 
 
 ## Supported versions
 
-Only the latest release gets security fixes. Footbridge is pre-release software (0.x).
+Only the latest release gets security fixes. Meu Mac MCP is pre-release software (0.x).
 
 ## Scope
 

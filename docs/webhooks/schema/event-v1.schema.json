@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:footbridge:webhooks:event:v1",
-  "title": "Footbridge webhook event, schema version 1",
-  "description": "The JSON body of every Footbridge webhook request. Minor versions (1.x) only add optional fields; receivers must ignore fields they do not recognize.",
+  "title": "Meu Mac MCP webhook event, schema version 1",
+  "description": "The JSON body of every Meu Mac MCP webhook request. Minor versions (1.x) only add optional fields; receivers must ignore fields they do not recognize.",
   "type": "object",
   "required": [
     "schema_version",
@@ -42,7 +42,7 @@
       "properties": {
         "integration": { "type": "string", "enum": ["mail", "messages"] },
         "instance_id": {
-          "description": "Random identifier of this Footbridge installation's webhook store. Changes only if that store is deleted.",
+          "description": "Random identifier of this Meu Mac MCP installation's webhook store. Changes only if that store is deleted.",
           "type": "string",
           "minLength": 1
         },
@@ -58,7 +58,7 @@
       "format": "date-time"
     },
     "observed_at": {
-      "description": "When Footbridge first observed the event locally, in UTC.",
+      "description": "When Meu Mac MCP first observed the event locally, in UTC.",
       "type": "string",
       "format": "date-time"
     },

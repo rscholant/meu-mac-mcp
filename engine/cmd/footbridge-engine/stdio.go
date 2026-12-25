@@ -49,7 +49,7 @@ func runStdio(ctx context.Context, args []string, stdin io.Reader, stdout, stder
 	}
 	key := strings.TrimSpace(os.Getenv("FOOTBRIDGE_API_KEY"))
 	if key == "" {
-		return errors.New("set FOOTBRIDGE_API_KEY to the API key Footbridge issued for this client")
+		return errors.New("set FOOTBRIDGE_API_KEY to the API key Meu Mac MCP issued for this client")
 	}
 	if *supportDir == "" {
 		dir, err := defaultSupportDir()
@@ -220,7 +220,7 @@ func (p *proxy) forward(ctx context.Context, msg rpcMessage, body []byte, isRequ
 		if ctx.Err() != nil {
 			return
 		}
-		fail(codeEngineUnavailable, "Footbridge is not running or its local server is unavailable. Open the Footbridge app and try again.")
+		fail(codeEngineUnavailable, "Meu Mac MCP is not running or its local server is unavailable. Open the Meu Mac MCP app and try again.")
 		return
 	}
 	defer resp.Body.Close()
@@ -231,7 +231,7 @@ func (p *proxy) forward(ctx context.Context, msg rpcMessage, body []byte, isRequ
 	case http.StatusAccepted:
 		return
 	case http.StatusUnauthorized:
-		fail(codeUnauthorized, "Footbridge rejected the API key in FOOTBRIDGE_API_KEY. Check that this client's key has not been rotated or revoked.")
+		fail(codeUnauthorized, "Meu Mac MCP rejected the API key in FOOTBRIDGE_API_KEY. Check that this client's key has not been rotated or revoked.")
 		return
 	}
 	mediaType, _, _ := mime.ParseMediaType(resp.Header.Get("Content-Type"))
@@ -241,26 +241,26 @@ func (p *proxy) forward(ctx context.Context, msg rpcMessage, body []byte, isRequ
 		data, err := io.ReadAll(limited)
 		if err != nil {
 			if ctx.Err() == nil {
-				fail(codeProxyFailure, "the response from Footbridge could not be read")
+				fail(codeProxyFailure, "the response from Meu Mac MCP could not be read")
 			}
 			return
 		}
 		if len(data) > maxProxyResponse {
-			fail(codeProxyFailure, "the response from Footbridge exceeded the stdio size limit")
+			fail(codeProxyFailure, "the response from Meu Mac MCP exceeded the stdio size limit")
 			return
 		}
 		if !p.emit(msg, data) && resp.StatusCode >= 400 {
-			fail(codeProxyFailure, fmt.Sprintf("Footbridge returned HTTP %d", resp.StatusCode))
+			fail(codeProxyFailure, fmt.Sprintf("Meu Mac MCP returned HTTP %d", resp.StatusCode))
 		}
 	case "text/event-stream":
 		p.relayEvents(ctx, msg, limited)
 	default:
 		if resp.StatusCode >= 400 {
-			fail(codeProxyFailure, fmt.Sprintf("Footbridge returned HTTP %d", resp.StatusCode))
+			fail(codeProxyFailure, fmt.Sprintf("Meu Mac MCP returned HTTP %d", resp.StatusCode))
 			return
 		}
 		if isRequest {
-			fail(codeProxyFailure, "Footbridge returned an unexpected response type")
+			fail(codeProxyFailure, "Meu Mac MCP returned an unexpected response type")
 		}
 	}
 }
@@ -366,13 +366,13 @@ func (p *proxy) currentEndpoint(reload bool) (string, error) {
 	}
 	data, err := os.ReadFile(filepath.Join(p.supportDir, "runtime.json"))
 	if err != nil {
-		return "", fmt.Errorf("find the running Footbridge app: %w", err)
+		return "", fmt.Errorf("find the running Meu Mac MCP app: %w", err)
 	}
 	var runtime struct {
 		LocalURL string `json:"local_url"`
 	}
 	if err := json.Unmarshal(data, &runtime); err != nil {
-		return "", errors.New("the Footbridge runtime file is unreadable")
+		return "", errors.New("the Meu Mac MCP runtime file is unreadable")
 	}
 	if err := validateLoopbackEndpoint(runtime.LocalURL); err != nil {
 		return "", err

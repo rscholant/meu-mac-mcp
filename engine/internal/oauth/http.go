@@ -18,7 +18,7 @@ import (
 	"github.com/zitadel/oidc/v3/pkg/oidc"
 	"github.com/zitadel/oidc/v3/pkg/op"
 
-	"github.com/mrahmadt/footbridge/engine/internal/mcpserver"
+	"github.com/rscholant/meu-mac-mcp/engine/internal/mcpserver"
 )
 
 const (
@@ -105,7 +105,7 @@ func (s *Server) handleCallback(w http.ResponseWriter, r *http.Request) {
 		s.mu.Unlock()
 		origin, _ := mcpserver.Origin(r)
 		ctx := op.ContextWithIssuer(r.Context(), origin)
-		op.AuthRequestError(w, r.WithContext(ctx), snapshot, oidc.ErrAccessDenied().WithDescription("The connection was denied in Footbridge."), s.provider)
+		op.AuthRequestError(w, r.WithContext(ctx), snapshot, oidc.ErrAccessDenied().WithDescription("The connection was denied in Meu Mac MCP."), s.provider)
 		return
 	case req.Status == statusPending:
 		s.mu.Unlock()
@@ -148,7 +148,7 @@ func (s *Server) handleToken(w http.ResponseWriter, r *http.Request) {
 }
 
 // bufferedResponse captures a token response so the ID token the protocol
-// library always adds can be removed: Footbridge never grants the openid scope.
+// library always adds can be removed: Meu Mac MCP never grants the openid scope.
 type bufferedResponse struct {
 	header http.Header
 	status int
@@ -216,7 +216,7 @@ var pageTemplate = template.Must(template.New("page").Parse(`<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {{if .Refresh}}<meta http-equiv="refresh" content="2">{{end}}
-<title>{{.Title}} · Footbridge</title>
+<title>{{.Title}} · Meu Mac MCP</title>
 <style nonce="{{.Nonce}}">
 :root { color-scheme: light dark; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
 body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: Canvas; color: CanvasText; }
@@ -231,7 +231,7 @@ p { line-height: 1.5; margin: .5rem 0; opacity: .85; }
 <main>
 <h1>{{.Title}}</h1>
 {{if .Client}}<p>Connection request from <span class="client">{{.Client}}</span> (name supplied by the client).</p>{{end}}
-{{if .MatchCode}}<p>Open Footbridge on this Mac and approve the request showing this code:</p><div class="code">{{.MatchCode}}</div>{{end}}
+{{if .MatchCode}}<p>Open Meu Mac MCP on this Mac and approve the request showing this code:</p><div class="code">{{.MatchCode}}</div>{{end}}
 <p>{{.Message}}</p>
 </main>
 </body>
@@ -269,7 +269,7 @@ func (s *Server) handleConsent(w http.ResponseWriter, r *http.Request) {
 	case !ok:
 		writePage(w, http.StatusNotFound, pageData{Title: "Request expired", Message: "This connection request is no longer valid. Start the connection again from your MCP client."})
 	case status == statusPending:
-		writePage(w, http.StatusOK, pageData{Title: "Approve in Footbridge", Client: name, MatchCode: code, Refresh: true,
+		writePage(w, http.StatusOK, pageData{Title: "Approve in Meu Mac MCP", Client: name, MatchCode: code, Refresh: true,
 			Message: "This page continues automatically after you approve or deny the request."})
 	default:
 		http.Redirect(w, r, pathCallback+"?id="+url.QueryEscape(id), http.StatusFound)
@@ -316,7 +316,7 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !settings.AllowNew {
-		writeOAuthError(w, http.StatusForbidden, "access_denied", "New connections are turned off in Footbridge.")
+		writeOAuthError(w, http.StatusForbidden, "access_denied", "New connections are turned off in Meu Mac MCP.")
 		return
 	}
 	if !s.allowRegistration() {
@@ -555,7 +555,7 @@ func (s *Server) handlePRM(w http.ResponseWriter, r *http.Request) {
 		AuthorizationServers:   []string{origin},
 		ScopesSupported:        []string{ScopeMCP},
 		BearerMethodsSupported: []string{"header"},
-		ResourceName:           "Footbridge",
+		ResourceName:           "Meu Mac MCP",
 	})
 }
 
